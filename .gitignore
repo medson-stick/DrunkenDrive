@@ -107,3 +107,29 @@ InitTestScene*.unity*
 
 # Auto-generated cache in Assets folder
 /[Aa]ssets/[Ss]ceneDependencyCache*
+
+# =========================================================================
+# Meta XR SDK & Platform Specifics
+# =========================================================================
+# Prevent leaking local Android signing keys/passwords for Standalone builds
+*.keystore
+*.jks
+keystore-passwords.txt
+
+# Standalone Quest and PCVR Build outputs
+*.apk
+*.aab
+*.exe
+*.dll
+!Assets/**/*.dll  # Do not ignore managed DLLs inside your Assets folder
+Build/
+Builds/
+
+# Meta XR Simulator and Local UI Layouts
+imgui.ini
+.xr_simulator_config.json
+
+# Local telemetry, cache, or auto-generated Meta platform tools
+OculusTemp/
+.ovr-platform-util/
+ovr-platform-util*
