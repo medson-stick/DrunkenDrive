@@ -3,7 +3,12 @@ guid: 2eece0ab645295b439e1c924a4919e0e
 ModelImporter:
   serializedVersion: 24501
   internalIDToNameTable: []
-  externalObjects: {}
+  externalObjects:
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: openPBR_shader1
+    second: {fileID: 2100000, guid: 468305df49586fd46905d427b8ecb91f, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0
