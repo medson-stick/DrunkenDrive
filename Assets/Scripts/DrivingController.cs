@@ -3,6 +3,7 @@ using Oculus.Interaction.Grab;
 using Oculus.Interaction.GrabAPI;
 using Oculus.Interaction.HandGrab;
 using Oculus.Interaction.Locomotion;
+using Oculus.Interaction.Surfaces;
 using UnityEngine;
 
 public class DrivingController : MonoBehaviour
@@ -144,6 +145,29 @@ public class DrivingController : MonoBehaviour
             body,
             GrabbingRule.DefaultPinchRule,
             GrabbingRule.DefaultPalmRule);
+
+        Collider wheelCollider = wheel.GetComponentInChildren<Collider>();
+        if (wheelCollider == null)
+        {
+            return;
+        }
+
+        ColliderSurface colliderSurface = wheel.GetComponent<ColliderSurface>();
+        if (colliderSurface == null)
+        {
+            colliderSurface = wheel.gameObject.AddComponent<ColliderSurface>();
+        }
+
+        colliderSurface.InjectAllColliderSurface(wheelCollider);
+
+        RayInteractable rayInteractable = wheel.GetComponent<RayInteractable>();
+        if (rayInteractable == null)
+        {
+            rayInteractable = wheel.gameObject.AddComponent<RayInteractable>();
+        }
+
+        rayInteractable.InjectAllRayInteractable(colliderSurface);
+        rayInteractable.InjectOptionalPointableElement(grabbable);
     }
 
     private static void AddWheelColliders(Transform wheel)
