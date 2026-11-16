@@ -7,13 +7,13 @@ public static class PartySceneBeerSetup
 {
     private const string PartySceneName = "PartyScene";
 
-    private static int preparedSceneHandle = int.MinValue;
+    private static ulong preparedSceneHandle = ulong.MaxValue;
     private static GameObject partyLeaveTrigger;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics()
     {
-        preparedSceneHandle = int.MinValue;
+        preparedSceneHandle = ulong.MaxValue;
         partyLeaveTrigger = null;
     }
 
@@ -39,16 +39,17 @@ public static class PartySceneBeerSetup
 
         if (scene.name != PartySceneName)
         {
-            preparedSceneHandle = int.MinValue;
+            preparedSceneHandle = ulong.MaxValue;
             return;
         }
 
-        if (preparedSceneHandle == scene.handle)
+        ulong sceneHandle = scene.handle.GetRawData();
+        if (preparedSceneHandle == sceneHandle)
         {
             return;
         }
 
-        preparedSceneHandle = scene.handle;
+        preparedSceneHandle = sceneHandle;
 
         DrunkProgress.Reset();
 
@@ -92,7 +93,7 @@ public static class PartySceneBeerSetup
 
     private static void BindBottles()
     {
-        foreach (Grabbable grabbable in Object.FindObjectsByType<Grabbable>(FindObjectsSortMode.None))
+        foreach (Grabbable grabbable in Object.FindObjectsByType<Grabbable>(FindObjectsInactive.Exclude))
         {
             GameObject root = grabbable.gameObject;
             if (!root.name.Contains("Bottle", System.StringComparison.OrdinalIgnoreCase))

@@ -8,12 +8,12 @@ public static class DrivingSceneSpawnSetup
     private const float PartySpawnOffset = 2f;
     private const float ReentrySuppressionSeconds = 2.5f;
 
-    private static int preparedSceneHandle = int.MinValue;
+    private static ulong preparedSceneHandle = ulong.MaxValue;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics()
     {
-        preparedSceneHandle = int.MinValue;
+        preparedSceneHandle = ulong.MaxValue;
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -38,16 +38,17 @@ public static class DrivingSceneSpawnSetup
 
         if (scene.name != DrivingSceneName)
         {
-            preparedSceneHandle = int.MinValue;
+            preparedSceneHandle = ulong.MaxValue;
             return;
         }
 
-        if (preparedSceneHandle == scene.handle)
+        ulong sceneHandle = scene.handle.GetRawData();
+        if (preparedSceneHandle == sceneHandle)
         {
             return;
         }
 
-        preparedSceneHandle = scene.handle;
+        preparedSceneHandle = sceneHandle;
 
         GameObject car = GameObject.FindWithTag("Car");
         if (car == null)
