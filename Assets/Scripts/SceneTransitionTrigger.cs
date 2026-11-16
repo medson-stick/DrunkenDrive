@@ -2,7 +2,9 @@ using UnityEngine;
 
 public class SceneTransitionTrigger : MonoBehaviour
 {
-    private const string TargetScene = "DrivingScene";
+    [SerializeField]
+    [Tooltip("Name of the scene to load. The scene must be added to Build Settings.")]
+    private string targetSceneName = "DrivingScene";
 
     private bool triggered;
 
@@ -13,8 +15,14 @@ public class SceneTransitionTrigger : MonoBehaviour
             return;
         }
 
+        string sceneName = targetSceneName != null ? targetSceneName.Trim() : string.Empty;
+        if (string.IsNullOrEmpty(sceneName))
+        {
+            return;
+        }
+
         triggered = true;
-        SceneFadeController.Instance.TransitionTo(TargetScene);
+        SceneFadeController.Instance.TransitionTo(sceneName);
     }
 
     private static bool IsPlayer(Collider other)

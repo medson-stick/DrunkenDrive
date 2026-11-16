@@ -2002,7 +2002,7 @@ GameObject:
   - component: {fileID: 360893905}
   - component: {fileID: 360893904}
   m_Layer: 0
-  m_Name: r
+  m_Name: EndPoint
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
