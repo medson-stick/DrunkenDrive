@@ -33,6 +33,7 @@ TagManager:
   - QDSUIToggleThumbnail
   - Car
   - Crash
+  - Furniture
   layers:
   - Default
   - TransparentFX

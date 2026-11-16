@@ -335,7 +335,31 @@ public class StartScreenLocomotionGate : MonoBehaviour
 
     private void MovePlayer(Vector3 delta)
     {
-        playerRoot.position += delta;
+        Vector3 horizontal = new Vector3(delta.x, 0f, delta.z);
+        float horizontalDistance = horizontal.magnitude;
+
+        if (horizontalDistance > 0.0001f)
+        {
+            Vector3 direction = horizontal / horizontalDistance;
+            Vector3 origin = playerRoot.position + Vector3.up * 0.9f;
+
+            if (Physics.SphereCast(
+                    origin,
+                    0.3f,
+                    direction,
+                    out RaycastHit hit,
+                    horizontalDistance + 0.05f,
+                    ~0,
+                    QueryTriggerInteraction.Ignore)
+                && IsPlayerCollider(hit.collider) == false
+                && HasTagInParents(hit.collider.transform, "Furniture"))
+            {
+                horizontal = direction * Mathf.Max(0f, hit.distance - 0.05f);
+            }
+        }
+
+        Vector3 adjustedDelta = horizontal + Vector3.up * delta.y;
+        playerRoot.position += adjustedDelta;
 
         if (capsuleTransform == null
             || capsuleTransform == playerRoot
@@ -345,7 +369,37 @@ public class StartScreenLocomotionGate : MonoBehaviour
             return;
         }
 
-        capsuleTransform.position += delta;
+        capsuleTransform.position += adjustedDelta;
+    }
+
+    private bool IsPlayerCollider(Collider collider)
+    {
+        Transform hitTransform = collider.transform;
+
+        if (hitTransform == playerRoot || hitTransform.IsChildOf(playerRoot))
+        {
+            return true;
+        }
+
+        return capsuleTransform != null
+            && (hitTransform == capsuleTransform || hitTransform.IsChildOf(capsuleTransform));
+    }
+
+    private static bool HasTagInParents(Transform target, string tag)
+    {
+        Transform current = target;
+
+        while (current != null)
+        {
+            if (current.CompareTag(tag))
+            {
+                return true;
+            }
+
+            current = current.parent;
+        }
+
+        return false;
     }
 
     private void EnsureGround()
