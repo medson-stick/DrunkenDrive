@@ -118,6 +118,27 @@ public class StartScreenLocomotionGate : MonoBehaviour
         }
 
         Vector3 horizontalDelta = direction * (MoveSpeed * Time.deltaTime);
+
+        if (locomotorCharacterController != null && capsuleTransform != null)
+        {
+            if (locomotorCharacterController.IsGrounded)
+            {
+                if (verticalVelocity < 0f)
+                {
+                    verticalVelocity = 0f;
+                }
+            }
+            else
+            {
+                verticalVelocity += Physics.gravity.y * GravityScale * Time.deltaTime;
+                verticalVelocity = Mathf.Max(verticalVelocity, TerminalVelocity);
+            }
+
+            Vector3 desiredDelta = horizontalDelta + Vector3.up * (verticalVelocity * Time.deltaTime);
+            MoveWithCharacterController(desiredDelta);
+            return;
+        }
+
         bool hasGround = TryGetGroundDistance(out float groundDistance);
         bool grounded = hasGround && groundDistance <= 0.05f;
 
@@ -194,6 +215,30 @@ public class StartScreenLocomotionGate : MonoBehaviour
         {
             ovrPlayerController.EnableLinearMovement = canMove;
             ovrPlayerController.EnableRotation = canMove;
+        }
+    }
+
+    private void MoveWithCharacterController(Vector3 desiredDelta)
+    {
+        Vector3 capsuleBefore = capsuleTransform.position;
+        Vector3 capsuleLocalPosition = capsuleTransform.localPosition;
+        Quaternion capsuleLocalRotation = capsuleTransform.localRotation;
+
+        locomotorCharacterController.Move(desiredDelta);
+
+        Vector3 actualDelta = capsuleTransform.position - capsuleBefore;
+
+        if (playerRoot == null || playerRoot == capsuleTransform || playerRoot.IsChildOf(capsuleTransform))
+        {
+            return;
+        }
+
+        playerRoot.position += actualDelta;
+
+        if (capsuleTransform.IsChildOf(playerRoot))
+        {
+            capsuleTransform.localPosition = capsuleLocalPosition;
+            capsuleTransform.localRotation = capsuleLocalRotation;
         }
     }
 
