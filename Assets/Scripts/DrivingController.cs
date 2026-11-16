@@ -317,17 +317,68 @@ public class DrivingController : MonoBehaviour
             return;
         }
 
-        Renderer wheelRenderer = wheel.GetComponentInChildren<Renderer>();
-        if (wheelRenderer == null)
+        bool hasBounds = false;
+        Bounds localBounds = new Bounds();
+
+        foreach (MeshFilter meshFilter in wheel.GetComponentsInChildren<MeshFilter>(true))
         {
-            return;
+            if (meshFilter.sharedMesh == null)
+            {
+                continue;
+            }
+
+            Bounds meshBounds = meshFilter.sharedMesh.bounds;
+            Vector3 min = meshBounds.min;
+            Vector3 max = meshBounds.max;
+
+            for (int i = 0; i < 8; i++)
+            {
+                Vector3 corner = new Vector3(
+                    (i & 1) == 0 ? min.x : max.x,
+                    (i & 2) == 0 ? min.y : max.y,
+                    (i & 4) == 0 ? min.z : max.z);
+
+                Vector3 worldCorner = meshFilter.transform.TransformPoint(corner);
+                Vector3 localCorner = wheel.InverseTransformPoint(worldCorner);
+
+                if (!hasBounds)
+                {
+                    localBounds = new Bounds(localCorner, Vector3.zero);
+                    hasBounds = true;
+                }
+                else
+                {
+                    localBounds.Encapsulate(localCorner);
+                }
+            }
         }
 
-        Bounds bounds = wheelRenderer.bounds;
-        BoxCollider box = wheel.gameObject.AddComponent<BoxCollider>();
-        box.center = wheel.InverseTransformPoint(bounds.center);
+        if (!hasBounds)
+        {
+            Renderer wheelRenderer = wheel.GetComponentInChildren<Renderer>();
+            if (wheelRenderer == null)
+            {
+                return;
+            }
 
-        Vector3 localSize = wheel.InverseTransformVector(bounds.size);
-        box.size = new Vector3(Mathf.Abs(localSize.x), Mathf.Abs(localSize.y), Mathf.Abs(localSize.z));
+            Bounds worldBounds = wheelRenderer.bounds;
+            Vector3 localCenter = wheel.InverseTransformPoint(worldBounds.center);
+            Vector3 localSize = wheel.InverseTransformVector(worldBounds.size);
+
+            localBounds = new Bounds(
+                localCenter,
+                new Vector3(
+                    Mathf.Abs(localSize.x),
+                    Mathf.Abs(localSize.y),
+                    Mathf.Abs(localSize.z)));
+            hasBounds = true;
+        }
+
+        BoxCollider box = wheel.gameObject.AddComponent<BoxCollider>();
+        box.center = localBounds.center;
+        box.size = new Vector3(
+            Mathf.Max(localBounds.size.x, 0.01f),
+            Mathf.Max(localBounds.size.y, 0.01f),
+            Mathf.Max(localBounds.size.z, 0.01f));
     }
 }
