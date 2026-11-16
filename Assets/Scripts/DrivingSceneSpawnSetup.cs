@@ -95,6 +95,17 @@ public static class DrivingSceneSpawnSetup
                 effect.SetBottleCount(DrunkProgress.BottlesConsumed);
             }
 
+            DrivingController drivingController = car.GetComponent<DrivingController>();
+            if (drivingController == null)
+            {
+                drivingController = Object.FindAnyObjectByType<DrivingController>(FindObjectsInactive.Include);
+            }
+
+            if (drivingController != null)
+            {
+                drivingController.EnableIntoxicatedSpeedRamp();
+            }
+
             SceneTransitionTrigger.SuppressTriggers(ReentrySuppressionSeconds);
         }
         else

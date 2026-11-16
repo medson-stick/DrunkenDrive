@@ -13,6 +13,15 @@ using UnityEngine.UI;
 public class DrivingController : MonoBehaviour
 {
     [SerializeField] private float forwardSpeed = 5f;
+
+    [SerializeField]
+    [Tooltip("Top speed reached while intoxicated, after the ramp duration.")]
+    private float intoxicatedMaxSpeed = 12f;
+
+    [SerializeField]
+    [Tooltip("Seconds after a PartyScene return before the car reaches its intoxicated top speed.")]
+    private float intoxicatedRampDuration = 90f;
+
     [SerializeField] private float maxSteerAngle = 90f;
     [SerializeField] private float turnSpeed = 60f;
     [SerializeField] private float steerSign = 1f;
@@ -20,6 +29,9 @@ public class DrivingController : MonoBehaviour
     public UnityEvent onCrash = new UnityEvent();
 
     private bool crashed;
+    private float baseForwardSpeed;
+    private bool intoxicated;
+    private float intoxicatedElapsed;
     private readonly List<GameObject> hiddenCrashPanels = new List<GameObject>();
     private SteeringWheelTransformer steeringWheel;
     private OVRCameraRig cameraRig;
@@ -32,6 +44,7 @@ public class DrivingController : MonoBehaviour
 
     private void Awake()
     {
+        baseForwardSpeed = forwardSpeed;
         LockPlayerLocomotion();
         DisableTunnelingEffects();
         SetUpCameraAlignment();
@@ -269,6 +282,19 @@ public class DrivingController : MonoBehaviour
             return;
         }
 
+        if (intoxicated)
+        {
+            intoxicatedElapsed += Time.deltaTime;
+            float ramp = intoxicatedRampDuration > 0.01f
+                ? Mathf.Clamp01(intoxicatedElapsed / intoxicatedRampDuration)
+                : 1f;
+
+            forwardSpeed = Mathf.Lerp(
+                baseForwardSpeed,
+                Mathf.Max(baseForwardSpeed, intoxicatedMaxSpeed),
+                ramp);
+        }
+
         UpdateManualSteering();
 
         float steer = 0f;
@@ -392,6 +418,13 @@ public class DrivingController : MonoBehaviour
         }
 
         return false;
+    }
+
+    public void EnableIntoxicatedSpeedRamp()
+    {
+        baseForwardSpeed = forwardSpeed;
+        intoxicatedElapsed = 0f;
+        intoxicated = true;
     }
 
     public void TriggerCrash()
