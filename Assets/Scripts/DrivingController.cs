@@ -36,6 +36,7 @@ public class DrivingController : MonoBehaviour
     private void Awake()
     {
         LockPlayerLocomotion();
+        DisableTunnelingEffects();
         SetUpCameraAlignment();
         SetUpCarCollision();
         HideCrashPanelsAtStart();
@@ -580,6 +581,32 @@ public class DrivingController : MonoBehaviour
                      FindObjectsInactive.Include))
         {
             gate.enabled = false;
+        }
+    }
+
+    private static void DisableTunnelingEffects()
+    {
+        foreach (LocomotionTunneling tunneling in UnityEngine.Object.FindObjectsByType<LocomotionTunneling>(
+                     FindObjectsInactive.Include))
+        {
+            tunneling.enabled = false;
+        }
+
+        foreach (WallPenetrationTunneling tunneling in UnityEngine.Object.FindObjectsByType<WallPenetrationTunneling>(
+                     FindObjectsInactive.Include))
+        {
+            tunneling.enabled = false;
+        }
+
+        foreach (TunnelingEffect effect in UnityEngine.Object.FindObjectsByType<TunnelingEffect>(
+                     FindObjectsInactive.Include))
+        {
+            effect.enabled = false;
+
+            foreach (MeshRenderer effectRenderer in effect.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                effectRenderer.enabled = false;
+            }
         }
     }
 
