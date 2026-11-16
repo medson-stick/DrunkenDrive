@@ -5,6 +5,7 @@ using Oculus.Interaction.HandGrab;
 using Oculus.Interaction.Locomotion;
 using Oculus.Interaction.Surfaces;
 using UnityEngine;
+using UnityEngine.Events;
 
 [DefaultExecutionOrder(10000)]
 public class DrivingController : MonoBehaviour
@@ -14,11 +15,14 @@ public class DrivingController : MonoBehaviour
     [SerializeField] private float turnSpeed = 60f;
     [SerializeField] private float steerSign = 1f;
     [SerializeField] private bool lockPlayerLocomotion = true;
+    public UnityEvent onCrash = new UnityEvent();
 
+    private bool crashed;
     private SteeringWheelTransformer steeringWheel;
     private OVRCameraRig cameraRig;
     private CapsuleCollider playerCapsule;
     private Transform interactionRig;
+    private BoxCollider carCollider;
     private Vector3 manualLastDirection;
     private Quaternion manualStartRotation;
     private float manualAngle;
@@ -30,6 +34,7 @@ public class DrivingController : MonoBehaviour
     {
         LockPlayerLocomotion();
         SetUpCameraAlignment();
+        SetUpCarCollision();
 
         Transform wheel = FindSteeringWheel();
         if (wheel != null)
@@ -122,8 +127,95 @@ public class DrivingController : MonoBehaviour
         interactionRig = candidate.parent == cameraRig.transform ? candidate : null;
     }
 
+    private void SetUpCarCollision()
+    {
+        carCollider = GetComponent<BoxCollider>();
+        if (carCollider != null)
+        {
+            return;
+        }
+
+        BoxCollider best = null;
+        float bestVolume = 0f;
+
+        foreach (BoxCollider candidate in GetComponentsInChildren<BoxCollider>(true))
+        {
+            if (cameraRig != null && candidate.transform.IsChildOf(cameraRig.transform))
+            {
+                continue;
+            }
+
+            if (IsUnderSteeringWheel(candidate.transform))
+            {
+                continue;
+            }
+
+            Vector3 size = candidate.size;
+            float volume = Mathf.Abs(size.x * size.y * size.z);
+            if (volume > bestVolume)
+            {
+                best = candidate;
+                bestVolume = volume;
+            }
+        }
+
+        carCollider = best;
+        if (carCollider == null)
+        {
+            CreateFallbackCarCollider();
+        }
+    }
+
+    private void CreateFallbackCarCollider()
+    {
+        bool hasBounds = false;
+        Bounds bounds = new Bounds();
+
+        foreach (Renderer renderer in GetComponentsInChildren<Renderer>(true))
+        {
+            if (cameraRig != null && renderer.transform.IsChildOf(cameraRig.transform))
+            {
+                continue;
+            }
+
+            if (IsUnderSteeringWheel(renderer.transform))
+            {
+                continue;
+            }
+
+            if (!hasBounds)
+            {
+                bounds = renderer.bounds;
+                hasBounds = true;
+            }
+            else
+            {
+                bounds.Encapsulate(renderer.bounds);
+            }
+        }
+
+        if (!hasBounds)
+        {
+            return;
+        }
+
+        carCollider = gameObject.AddComponent<BoxCollider>();
+        carCollider.center = transform.InverseTransformPoint(bounds.center);
+
+        Vector3 localSize = transform.InverseTransformVector(bounds.size);
+        carCollider.size = new Vector3(
+            Mathf.Abs(localSize.x),
+            Mathf.Abs(localSize.y),
+            Mathf.Abs(localSize.z));
+    }
+
     private void Update()
     {
+        if (crashed)
+        {
+            return;
+        }
+
         UpdateManualSteering();
 
         float steer = 0f;
@@ -138,8 +230,178 @@ public class DrivingController : MonoBehaviour
             steer = angle / Mathf.Max(maxSteerAngle, 1f);
         }
 
-        transform.Rotate(Vector3.up, steer * steerSign * turnSpeed * Time.deltaTime, Space.Self);
-        transform.position += transform.forward * (forwardSpeed * Time.deltaTime);
+        float yawDelta = steer * steerSign * turnSpeed * Time.deltaTime;
+        Vector3 forwardDelta = transform.forward * (forwardSpeed * Time.deltaTime);
+        MoveCar(yawDelta, forwardDelta);
+    }
+
+    private void MoveCar(float yawDelta, Vector3 forwardDelta)
+    {
+        if (carCollider == null)
+        {
+            transform.Rotate(Vector3.up, yawDelta, Space.Self);
+            transform.position += forwardDelta;
+            return;
+        }
+
+        if (Mathf.Abs(yawDelta) > 0.0001f)
+        {
+            Vector3 center = carCollider.transform.TransformPoint(carCollider.center);
+            Vector3 halfExtents = GetCarHalfExtents();
+            Quaternion targetRotation = carCollider.transform.rotation
+                * Quaternion.AngleAxis(yawDelta, Vector3.up);
+
+            if (!OverlapsObstacle(center, halfExtents, targetRotation))
+            {
+                transform.Rotate(Vector3.up, yawDelta, Space.Self);
+            }
+        }
+
+        float distance = forwardDelta.magnitude;
+        if (distance <= 0.0001f)
+        {
+            return;
+        }
+
+        Vector3 castCenter = carCollider.transform.TransformPoint(carCollider.center);
+        Quaternion castRotation = carCollider.transform.rotation;
+        Vector3 direction = forwardDelta / distance;
+        const float skin = 0.05f;
+
+        RaycastHit[] hits = Physics.BoxCastAll(
+            castCenter,
+            GetCarHalfExtents(),
+            direction,
+            castRotation,
+            distance + skin,
+            ~0,
+            QueryTriggerInteraction.Ignore);
+
+        float allowedDistance = distance;
+
+        foreach (RaycastHit hit in hits)
+        {
+            if (IsIgnoredCollider(hit.collider))
+            {
+                continue;
+            }
+
+            if (HasTag(hit.collider.transform, "Crash"))
+            {
+                TriggerCrash();
+            }
+
+            if (hit.distance < allowedDistance)
+            {
+                allowedDistance = Mathf.Max(0f, hit.distance - skin);
+            }
+        }
+
+        transform.position += direction * allowedDistance;
+    }
+
+    private bool OverlapsObstacle(Vector3 center, Vector3 halfExtents, Quaternion rotation)
+    {
+        Collider[] overlaps = Physics.OverlapBox(
+            center,
+            halfExtents,
+            rotation,
+            ~0,
+            QueryTriggerInteraction.Ignore);
+
+        foreach (Collider overlap in overlaps)
+        {
+            if (IsIgnoredCollider(overlap))
+            {
+                continue;
+            }
+
+            if (HasTag(overlap.transform, "Crash"))
+            {
+                TriggerCrash();
+            }
+
+            return true;
+        }
+
+        return false;
+    }
+
+    public void TriggerCrash()
+    {
+        if (crashed)
+        {
+            return;
+        }
+
+        crashed = true;
+        manualActive = false;
+
+        if (steeringWheel != null)
+        {
+            steeringWheel.enabled = false;
+        }
+
+        onCrash.Invoke();
+    }
+
+    private static bool HasTag(Transform target, string tag)
+    {
+        Transform current = target;
+
+        while (current != null)
+        {
+            if (current.CompareTag(tag))
+            {
+                return true;
+            }
+
+            current = current.parent;
+        }
+
+        return false;
+    }
+
+    private bool IsIgnoredCollider(Collider collider)
+    {
+        if (collider == null)
+        {
+            return true;
+        }
+
+        if (collider.transform == transform || collider.transform.IsChildOf(transform))
+        {
+            return true;
+        }
+
+        return collider.gameObject.name == "Plane";
+    }
+
+    private Vector3 GetCarHalfExtents()
+    {
+        Vector3 lossyScale = carCollider.transform.lossyScale;
+        Vector3 halfExtents = Vector3.Scale(carCollider.size * 0.5f, lossyScale);
+
+        return new Vector3(
+            Mathf.Abs(halfExtents.x),
+            Mathf.Abs(halfExtents.y),
+            Mathf.Abs(halfExtents.z));
+    }
+
+    private static bool IsUnderSteeringWheel(Transform target)
+    {
+        Transform current = target;
+        while (current != null)
+        {
+            if (current.name == "SteeringWheel")
+            {
+                return true;
+            }
+
+            current = current.parent;
+        }
+
+        return false;
     }
 
     private void UpdateManualSteering()
@@ -184,7 +446,6 @@ public class DrivingController : MonoBehaviour
             manualStartRotation = wheelTransform.localRotation;
             manualStartAngle = manualAngle;
             manualLastDirection = direction;
-            Debug.Log("[DrivingController] Controller grip steering engaged.", this);
             return;
         }
 
@@ -268,8 +529,6 @@ public class DrivingController : MonoBehaviour
 
     private void SetUpSteeringWheel(Transform wheel)
     {
-        Debug.Log($"[DrivingController] Setting up steering wheel '{wheel.name}'.", this);
-
         if (wheel.GetComponentInChildren<Collider>() == null)
         {
             AddWheelColliders(wheel);
@@ -363,12 +622,6 @@ public class DrivingController : MonoBehaviour
 
         rayInteractable.InjectAllRayInteractable(colliderSurface);
         rayInteractable.InjectOptionalPointableElement(grabbable);
-
-        Debug.Log(
-            $"[DrivingController] Steering wheel setup complete. Collider={wheelCollider.GetType().Name}, " +
-            $"GrabInteractable={grabInteractable != null}, HandGrabInteractable={handGrabInteractable != null}, " +
-            $"RayInteractable={rayInteractable != null}.",
-            this);
     }
 
     private static void AddWheelColliders(Transform wheel)

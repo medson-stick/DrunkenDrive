@@ -31,6 +31,8 @@ TagManager:
   - SamplesInfoPanel
   - QDSUIToggleCheckboxRadio
   - QDSUIToggleThumbnail
+  - Car
+  - Crash
   layers:
   - Default
   - TransparentFX

@@ -22,7 +22,6 @@ public class SteeringWheelTransformer : MonoBehaviour, ITransformer
         this.grabbable = grabbable;
         referenceSpace = transform.parent != null ? transform.parent : transform;
         localAxis = Vector3.up;
-        Debug.Log($"[SteeringWheel] Initialized on '{name}', axis={localAxis}.", this);
     }
 
     public void BeginTransform()
@@ -32,10 +31,6 @@ public class SteeringWheelTransformer : MonoBehaviour, ITransformer
         grabStartAngle = Angle;
         hasGrabDirection = TryGetGrabDirection(out lastGrabDirection, out Vector3 _);
         hasGrabRotation = TryGetGrabRotation(out lastGrabRotation);
-        Debug.Log(
-            $"[SteeringWheel] Grab started. Points={(grabbable != null ? grabbable.GrabPoints.Count : -1)}, " +
-            $"Direction={hasGrabDirection}, Rotation={hasGrabRotation}.",
-            this);
     }
 
     public void UpdateTransform()
@@ -108,19 +103,10 @@ public class SteeringWheelTransformer : MonoBehaviour, ITransformer
         }
 
         transform.localRotation = initialLocalRotation * Quaternion.AngleAxis(Angle - grabStartAngle, localAxis);
-
-        if (Time.frameCount % 30 == 0)
-        {
-            Debug.Log(
-                $"[SteeringWheel] Angle={Angle:F1}, PositionDelta={positionDelta:F2}, " +
-                $"RotationDelta={rotationDelta:F2}, Points={(grabbable != null ? grabbable.GrabPoints.Count : -1)}.",
-                this);
-        }
     }
 
     public void EndTransform()
     {
-        Debug.Log($"[SteeringWheel] Grab ended at Angle={Angle:F1}.", this);
         IsGrabbed = false;
         hasGrabDirection = false;
         hasGrabRotation = false;
