@@ -19,6 +19,12 @@ public class DrivingController : MonoBehaviour
     private OVRCameraRig cameraRig;
     private CapsuleCollider playerCapsule;
     private Transform interactionRig;
+    private Vector3 manualLastDirection;
+    private Quaternion manualStartRotation;
+    private float manualAngle;
+    private float manualStartAngle;
+    private bool manualActive;
+    private bool manualHasAngle;
 
     private void Awake()
     {
@@ -118,16 +124,76 @@ public class DrivingController : MonoBehaviour
 
     private void Update()
     {
+        UpdateManualSteering();
+
         float steer = 0f;
 
         if (steeringWheel != null)
         {
-            float angle = Mathf.Clamp(steeringWheel.Angle, -maxSteerAngle, maxSteerAngle);
+            float angle = steeringWheel.IsGrabbed || !manualHasAngle
+                ? steeringWheel.Angle
+                : manualAngle;
+
+            angle = Mathf.Clamp(angle, -maxSteerAngle, maxSteerAngle);
             steer = angle / Mathf.Max(maxSteerAngle, 1f);
         }
 
         transform.Rotate(Vector3.up, steer * steerSign * turnSpeed * Time.deltaTime, Space.Self);
         transform.position += transform.forward * (forwardSpeed * Time.deltaTime);
+    }
+
+    private void UpdateManualSteering()
+    {
+        if (steeringWheel == null || steeringWheel.IsGrabbed)
+        {
+            manualActive = false;
+            return;
+        }
+
+        bool leftGrip = OVRInput.Get(OVRInput.Button.PrimaryHandTrigger, OVRInput.Controller.LTouch);
+        bool rightGrip = OVRInput.Get(OVRInput.Button.SecondaryHandTrigger, OVRInput.Controller.RTouch);
+
+        if (!leftGrip && !rightGrip)
+        {
+            manualActive = false;
+            return;
+        }
+
+        OVRInput.Controller controller = leftGrip ? OVRInput.Controller.LTouch : OVRInput.Controller.RTouch;
+        Transform trackingSpace = cameraRig != null ? cameraRig.trackingSpace : transform;
+
+        Vector3 controllerPosition = trackingSpace.TransformPoint(
+            OVRInput.GetLocalControllerPosition(controller));
+
+        Transform wheelTransform = steeringWheel.transform;
+        Vector3 axis = wheelTransform.TransformDirection(Vector3.up).normalized;
+        Vector3 offset = controllerPosition - wheelTransform.position;
+        offset -= axis * Vector3.Dot(offset, axis);
+
+        if (offset.sqrMagnitude < 0.0001f)
+        {
+            return;
+        }
+
+        Vector3 direction = offset.normalized;
+
+        if (!manualActive)
+        {
+            manualActive = true;
+            manualHasAngle = true;
+            manualStartRotation = wheelTransform.localRotation;
+            manualStartAngle = manualAngle;
+            manualLastDirection = direction;
+            Debug.Log("[DrivingController] Controller grip steering engaged.", this);
+            return;
+        }
+
+        float deltaAngle = Vector3.SignedAngle(manualLastDirection, direction, axis);
+        manualAngle += deltaAngle;
+        manualLastDirection = direction;
+
+        wheelTransform.localRotation = manualStartRotation
+            * Quaternion.AngleAxis(manualAngle - manualStartAngle, Vector3.up);
     }
 
     private void LockPlayerLocomotion()

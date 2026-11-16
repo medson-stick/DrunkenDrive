@@ -5,6 +5,7 @@ using UnityEngine;
 public class SteeringWheelTransformer : MonoBehaviour, ITransformer
 {
     public float Angle { get; private set; }
+    public bool IsGrabbed { get; private set; }
 
     private IGrabbable grabbable;
     private Transform referenceSpace;
@@ -26,6 +27,7 @@ public class SteeringWheelTransformer : MonoBehaviour, ITransformer
 
     public void BeginTransform()
     {
+        IsGrabbed = true;
         initialLocalRotation = transform.localRotation;
         grabStartAngle = Angle;
         hasGrabDirection = TryGetGrabDirection(out lastGrabDirection, out Vector3 _);
@@ -119,6 +121,7 @@ public class SteeringWheelTransformer : MonoBehaviour, ITransformer
     public void EndTransform()
     {
         Debug.Log($"[SteeringWheel] Grab ended at Angle={Angle:F1}.", this);
+        IsGrabbed = false;
         hasGrabDirection = false;
         hasGrabRotation = false;
     }
