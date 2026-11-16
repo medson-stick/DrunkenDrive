@@ -38,6 +38,13 @@ public class StartScreenLocomotionGate : MonoBehaviour
             CreateFallbackLocomotion();
         }
 
+        ConfigureFirstPersonLocomotor();
+        RefreshMovementState(true);
+    }
+
+    private void Start()
+    {
+        ConfigureFirstPersonLocomotor();
         RefreshMovementState(true);
     }
 
@@ -123,6 +130,21 @@ public class StartScreenLocomotionGate : MonoBehaviour
         {
             ovrPlayerController.EnableLinearMovement = canMove;
             ovrPlayerController.EnableRotation = canMove;
+        }
+    }
+
+    private void ConfigureFirstPersonLocomotor()
+    {
+        if (firstPersonLocomotor == null || cameraRig == null)
+        {
+            return;
+        }
+
+        firstPersonLocomotor.InjectPlayerOrigin(cameraRig.transform);
+
+        if (cameraRig.centerEyeAnchor != null)
+        {
+            firstPersonLocomotor.InjectPlayerEyes(cameraRig.centerEyeAnchor);
         }
     }
 
