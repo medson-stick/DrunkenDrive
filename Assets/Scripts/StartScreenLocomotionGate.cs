@@ -1,4 +1,4 @@
-using Oculus.Interaction.Locomotion;
+﻿using Oculus.Interaction.Locomotion;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -19,8 +19,6 @@ public class StartScreenLocomotionGate : MonoBehaviour
     private Canvas startCanvas;
     private Button startButton;
     private float verticalVelocity;
-    private float groundY;
-    private bool hasGroundY;
     private bool locomotionUnlocked;
     private bool canMove;
 
@@ -78,7 +76,6 @@ public class StartScreenLocomotionGate : MonoBehaviour
         }
 
         playerRoot = FindPlayerRoot();
-        EnsureGround();
         RefreshMovementState(true);
     }
 
@@ -181,52 +178,6 @@ public class StartScreenLocomotionGate : MonoBehaviour
         }
 
         MovePlayer(horizontalDelta + verticalDelta);
-    }
-
-    private void LateUpdate()
-    {
-        if (!hasGroundY || playerRoot == null)
-        {
-            return;
-        }
-
-        float feetY;
-
-        if (locomotorCharacterController != null)
-        {
-            Pose pose = locomotorCharacterController.Pose;
-            feetY = pose.position.y
-                - (locomotorCharacterController.Height * 0.5f + locomotorCharacterController.SkinWidth);
-        }
-        else if (capsuleTransform != null)
-        {
-            Collider capsuleCollider = capsuleTransform.GetComponentInChildren<Collider>();
-            feetY = capsuleCollider != null
-                ? capsuleCollider.bounds.min.y
-                : capsuleTransform.position.y;
-        }
-        else
-        {
-            feetY = playerRoot.position.y;
-        }
-
-        if (feetY >= groundY - 0.05f)
-        {
-            return;
-        }
-
-        float correction = groundY - feetY;
-        playerRoot.position += Vector3.up * correction;
-
-        if (capsuleTransform != null
-            && capsuleTransform != playerRoot
-            && !capsuleTransform.IsChildOf(playerRoot)
-            && !playerRoot.IsChildOf(capsuleTransform))
-        {
-            capsuleTransform.position += Vector3.up * correction;
-        }
-
-        verticalVelocity = 0f;
     }
 
     private static void DisableExternalLocomotion()
@@ -489,90 +440,6 @@ public class StartScreenLocomotionGate : MonoBehaviour
         }
 
         return false;
-    }
-
-    private void EnsureGround()
-    {
-        hasGroundY = false;
-        groundY = 0f;
-
-        GameObject floor = GameObject.Find("Scene/Building/Floor");
-        if (floor == null)
-        {
-            floor = GameObject.Find("Floor");
-        }
-
-        if (floor != null)
-        {
-            Renderer[] renderers = floor.GetComponentsInChildren<Renderer>();
-            bool createdGround = false;
-
-            foreach (Renderer floorRenderer in renderers)
-            {
-                Bounds bounds = floorRenderer.bounds;
-                Vector3 size = bounds.size;
-                size.y = Mathf.Max(size.y, 0.2f);
-
-                Vector3 center = bounds.center;
-                center.y = bounds.max.y - size.y * 0.5f;
-
-                GameObject ground = new GameObject("Locomotion Ground");
-                ground.transform.position = center;
-
-                BoxCollider box = ground.AddComponent<BoxCollider>();
-                box.size = size;
-                createdGround = true;
-                groundY = Mathf.Max(groundY, bounds.max.y);
-                hasGroundY = true;
-            }
-
-            if (createdGround)
-            {
-                return;
-            }
-        }
-
-        CreateFallbackGround();
-    }
-
-    private void CreateFallbackGround()
-    {
-        float groundY;
-
-        if (locomotorCharacterController != null)
-        {
-            Pose pose = locomotorCharacterController.Pose;
-            groundY = pose.position.y
-                - (locomotorCharacterController.Height * 0.5f + locomotorCharacterController.SkinWidth);
-        }
-        else if (capsuleTransform != null)
-        {
-            Collider capsuleCollider = capsuleTransform.GetComponentInChildren<Collider>();
-            groundY = capsuleCollider != null
-                ? capsuleCollider.bounds.min.y
-                : capsuleTransform.position.y;
-        }
-        else if (playerRoot != null)
-        {
-            groundY = playerRoot.position.y;
-        }
-        else
-        {
-            return;
-        }
-
-        Vector3 center = playerRoot != null
-            ? new Vector3(playerRoot.position.x, groundY - 0.05f, playerRoot.position.z)
-            : new Vector3(0f, groundY - 0.05f, 0f);
-
-        this.groundY = groundY;
-        hasGroundY = true;
-
-        GameObject fallbackGround = new GameObject("Locomotion Ground");
-        fallbackGround.transform.position = center;
-
-        BoxCollider fallbackCollider = fallbackGround.AddComponent<BoxCollider>();
-        fallbackCollider.size = new Vector3(500f, 0.1f, 500f);
     }
 
     private static T FindComponentByPath<T>(string path) where T : Component
