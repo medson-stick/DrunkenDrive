@@ -30,6 +30,10 @@ public class DrivingController : MonoBehaviour
         {
             SetUpSteeringWheel(wheel);
         }
+        else
+        {
+            Debug.LogError("[DrivingController] No child named 'SteeringWheel' was found under Car.", this);
+        }
     }
 
     private void LateUpdate()
@@ -198,6 +202,8 @@ public class DrivingController : MonoBehaviour
 
     private void SetUpSteeringWheel(Transform wheel)
     {
+        Debug.Log($"[DrivingController] Setting up steering wheel '{wheel.name}'.", this);
+
         if (wheel.GetComponentInChildren<Collider>() == null)
         {
             AddWheelColliders(wheel);
@@ -270,6 +276,12 @@ public class DrivingController : MonoBehaviour
 
         rayInteractable.InjectAllRayInteractable(colliderSurface);
         rayInteractable.InjectOptionalPointableElement(grabbable);
+
+        Debug.Log(
+            $"[DrivingController] Steering wheel setup complete. Collider={wheelCollider.GetType().Name}, " +
+            $"GrabInteractable={grabInteractable != null}, HandGrabInteractable={handGrabInteractable != null}, " +
+            $"RayInteractable={rayInteractable != null}.",
+            this);
     }
 
     private static void AddWheelColliders(Transform wheel)
