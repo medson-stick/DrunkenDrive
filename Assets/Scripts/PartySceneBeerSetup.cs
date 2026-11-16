@@ -7,6 +7,16 @@ public static class PartySceneBeerSetup
 {
     private const string PartySceneName = "PartyScene";
 
+    private static int preparedSceneHandle = int.MinValue;
+    private static GameObject partyLeaveTrigger;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        preparedSceneHandle = int.MinValue;
+        partyLeaveTrigger = null;
+    }
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Initialize()
     {
@@ -22,17 +32,62 @@ public static class PartySceneBeerSetup
 
     private static void Setup(Scene scene)
     {
-        if (!scene.IsValid() || scene.name != PartySceneName)
+        if (!scene.IsValid())
         {
             return;
         }
 
-        if (BeerDrunkEffect.Instance == null)
+        if (scene.name != PartySceneName)
+        {
+            preparedSceneHandle = int.MinValue;
+            return;
+        }
+
+        if (preparedSceneHandle == scene.handle)
         {
             return;
         }
+
+        preparedSceneHandle = scene.handle;
+
+        DrunkProgress.Reset();
+
+        BeerDrunkEffect effect = BeerDrunkEffect.Instance;
+        if (effect == null)
+        {
+            return;
+        }
+
+        FindLeaveTrigger();
+
+        effect.BottleCountChanged -= HandleBottleCountChanged;
+        effect.BottleCountChanged += HandleBottleCountChanged;
+        HandleBottleCountChanged(effect.BottleCount);
 
         BindBottles();
+    }
+
+    private static void FindLeaveTrigger()
+    {
+        partyLeaveTrigger = null;
+
+        foreach (SceneTransitionTrigger trigger in Object.FindObjectsByType<SceneTransitionTrigger>(
+                     FindObjectsInactive.Include))
+        {
+            if (trigger.gameObject.name == "Leave Trigger")
+            {
+                partyLeaveTrigger = trigger.gameObject;
+                return;
+            }
+        }
+    }
+
+    private static void HandleBottleCountChanged(int count)
+    {
+        if (partyLeaveTrigger != null)
+        {
+            partyLeaveTrigger.SetActive(count >= DrunkProgress.MaxBottles);
+        }
     }
 
     private static void BindBottles()

@@ -70,6 +70,8 @@ public class SceneFadeController : MonoBehaviour
             return;
         }
 
+        SceneTransitionContext.RecordCurrentScene();
+
         if (fadeOverlay != null && !fadeOverlay.activeSelf)
         {
             fadeOverlay.SetActive(true);

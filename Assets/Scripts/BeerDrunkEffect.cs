@@ -5,7 +5,11 @@ using UnityEngine.Rendering.Universal;
 [DefaultExecutionOrder(9000)]
 public class BeerDrunkEffect : MonoBehaviour
 {
-    public const int MaxBottles = 6;
+    public const int MaxBottles = DrunkProgress.MaxBottles;
+
+    public event System.Action<int> BottleCountChanged;
+
+    public int BottleCount => bottleCount;
 
     private static BeerDrunkEffect instance;
 
@@ -37,6 +41,7 @@ public class BeerDrunkEffect : MonoBehaviour
     private OVRCameraRig cameraRig;
     private Transform centerEye;
     private Volume volume;
+    private bool postProcessingEnabled;
     private DepthOfField depthOfField;
     private ChromaticAberration chromaticAberration;
     private LensDistortion lensDistortion;
@@ -50,7 +55,14 @@ public class BeerDrunkEffect : MonoBehaviour
 
     public void AddBottle()
     {
-        bottleCount = Mathf.Clamp(bottleCount + 1, 0, MaxBottles);
+        SetBottleCount(bottleCount + 1);
+    }
+
+    public void SetBottleCount(int count)
+    {
+        bottleCount = Mathf.Clamp(count, 0, MaxBottles);
+        DrunkProgress.SetBottles(bottleCount);
+        BottleCountChanged?.Invoke(bottleCount);
     }
 
     private void Awake()
@@ -118,7 +130,7 @@ public class BeerDrunkEffect : MonoBehaviour
         }
 
         centerEye = cameraRig.centerEyeAnchor;
-        EnablePostProcessing();
+        postProcessingEnabled = false;
     }
 
     private void EnablePostProcessing()
@@ -135,11 +147,18 @@ public class BeerDrunkEffect : MonoBehaviour
             data.volumeLayerMask = 1;
             data.volumeTrigger = camera.transform;
         }
+
+        postProcessingEnabled = true;
     }
 
     private void ApplyVolume()
     {
         bool on = intensity > 0.001f;
+
+        if (on && !postProcessingEnabled)
+        {
+            EnablePostProcessing();
+        }
 
         if (depthOfField != null)
         {

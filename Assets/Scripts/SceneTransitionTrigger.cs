@@ -6,11 +6,24 @@ public class SceneTransitionTrigger : MonoBehaviour
     [Tooltip("Name of the scene to load. The scene must be added to Build Settings.")]
     private string targetSceneName = "DrivingScene";
 
+    private static float suppressedUntil;
+
     private bool triggered;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        suppressedUntil = 0f;
+    }
+
+    public static void SuppressTriggers(float duration)
+    {
+        suppressedUntil = Mathf.Max(suppressedUntil, Time.time + Mathf.Max(0f, duration));
+    }
 
     private void OnTriggerEnter(Collider other)
     {
-        if (triggered || !IsPlayer(other))
+        if (triggered || Time.time < suppressedUntil || !IsPlayer(other))
         {
             return;
         }
