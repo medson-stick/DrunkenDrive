@@ -1292,6 +1292,26 @@ PrefabInstance:
       propertyPath: m_LocalPosition.y
       value: -2.272
       objectReference: {fileID: 0}
+    - target: {fileID: 3903482225804038118, guid: 0a7d2469f24041c4284c66706f84c45e, type: 3}
+      propertyPath: m_Height
+      value: 0.2661019
+      objectReference: {fileID: 0}
+    - target: {fileID: 3903482225804038118, guid: 0a7d2469f24041c4284c66706f84c45e, type: 3}
+      propertyPath: m_Radius
+      value: 0.030968815
+      objectReference: {fileID: 0}
+    - target: {fileID: 3903482225804038118, guid: 0a7d2469f24041c4284c66706f84c45e, type: 3}
+      propertyPath: m_Center.x
+      value: 0.002616843
+      objectReference: {fileID: 0}
+    - target: {fileID: 3903482225804038118, guid: 0a7d2469f24041c4284c66706f84c45e, type: 3}
+      propertyPath: m_Center.y
+      value: 0.5669545
+      objectReference: {fileID: 0}
+    - target: {fileID: 3903482225804038118, guid: 0a7d2469f24041c4284c66706f84c45e, type: 3}
+      propertyPath: m_Center.z
+      value: 0.021614451
+      objectReference: {fileID: 0}
     - target: {fileID: 4080277042268158424, guid: 0a7d2469f24041c4284c66706f84c45e, type: 3}
       propertyPath: _maxRayLength
       value: 100
@@ -4958,7 +4978,7 @@ Transform:
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
   m_LocalPosition: {x: -5.859, y: 1.133, z: -3.93}
-  m_LocalScale: {x: 0.10392017, y: 0.13611464, z: 0.10392017}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1324782430}
@@ -5004,27 +5024,18 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: ca902f23e8164c18a0e3ef5fd5600b6e, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
---- !u!65 &804754569
-BoxCollider:
+--- !u!114 &804754569
+MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 804754560}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
   m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 2.1914177, y: 4.775447, z: 1.8686736}
-  m_Center: {x: 0.034474373, y: -2.224131, z: -0.013391137}
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bf5fa8ec09a64df4be34e217f32a1e20, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::DisableTunnelingEffects
 --- !u!1 &807418185
 GameObject:
   m_ObjectHideFlags: 0
