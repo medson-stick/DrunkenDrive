@@ -286,7 +286,9 @@ public class DrivingController : MonoBehaviour
                 continue;
             }
 
-            if (HasTag(hit.collider.transform, "Crash"))
+            if (hit.distance > 0.01f
+                && Mathf.Abs(hit.normal.y) < 0.7f
+                && HasTag(hit.collider.transform, "Crash"))
             {
                 TriggerCrash();
             }
@@ -316,11 +318,6 @@ public class DrivingController : MonoBehaviour
                 continue;
             }
 
-            if (HasTag(overlap.transform, "Crash"))
-            {
-                TriggerCrash();
-            }
-
             return true;
         }
 
@@ -330,6 +327,12 @@ public class DrivingController : MonoBehaviour
     public void TriggerCrash()
     {
         if (crashed)
+        {
+            return;
+        }
+
+        Transform carRoot = carCollider != null ? carCollider.transform : transform;
+        if (!HasTag(carRoot, "Car"))
         {
             return;
         }

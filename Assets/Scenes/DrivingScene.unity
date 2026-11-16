@@ -1655,7 +1655,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 56ce3ad44b7d450dbfeb3a228e2b15b2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DrivingController
-  forwardSpeed: 10
+  forwardSpeed: 5
   maxSteerAngle: 90
   turnSpeed: 60
   steerSign: 1
@@ -2635,7 +2635,7 @@ GameObject:
   - component: {fileID: 1478815064}
   m_Layer: 0
   m_Name: '[BuildingBlock] Camera Rig'
-  m_TagString: Untagged
+  m_TagString: Player
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
