@@ -348,35 +348,80 @@ public class StartScreenLocomotionGate : MonoBehaviour
         capsuleTransform.position += delta;
     }
 
-    private static void EnsureGround()
+    private void EnsureGround()
     {
-        GameObject floor = GameObject.Find("Floor");
+        GameObject floor = GameObject.Find("Scene/Building/Floor");
         if (floor == null)
         {
-            return;
+            floor = GameObject.Find("Floor");
         }
 
-        foreach (Collider collider in floor.GetComponentsInChildren<Collider>())
+        if (floor != null)
         {
-            if (!collider.isTrigger)
+            Renderer[] renderers = floor.GetComponentsInChildren<Renderer>();
+            bool createdGround = false;
+
+            foreach (Renderer floorRenderer in renderers)
+            {
+                Bounds bounds = floorRenderer.bounds;
+                Vector3 size = bounds.size;
+                size.y = Mathf.Max(size.y, 0.2f);
+
+                Vector3 center = bounds.center;
+                center.y = bounds.max.y - size.y * 0.5f;
+
+                GameObject ground = new GameObject("Locomotion Ground");
+                ground.transform.position = center;
+
+                BoxCollider box = ground.AddComponent<BoxCollider>();
+                box.size = size;
+                createdGround = true;
+            }
+
+            if (createdGround)
             {
                 return;
             }
         }
 
-        Renderer[] renderers = floor.GetComponentsInChildren<Renderer>();
-        foreach (Renderer floorRenderer in renderers)
+        CreateFallbackGround();
+    }
+
+    private void CreateFallbackGround()
+    {
+        float groundY;
+
+        if (locomotorCharacterController != null)
         {
-            Bounds bounds = floorRenderer.bounds;
-            Vector3 size = bounds.size;
-            size.y = Mathf.Max(size.y, 0.2f);
-
-            GameObject ground = new GameObject("Locomotion Ground");
-            ground.transform.position = bounds.center;
-
-            BoxCollider box = ground.AddComponent<BoxCollider>();
-            box.size = size;
+            Pose pose = locomotorCharacterController.Pose;
+            groundY = pose.position.y
+                - (locomotorCharacterController.Height * 0.5f + locomotorCharacterController.SkinWidth);
         }
+        else if (capsuleTransform != null)
+        {
+            Collider capsuleCollider = capsuleTransform.GetComponentInChildren<Collider>();
+            groundY = capsuleCollider != null
+                ? capsuleCollider.bounds.min.y
+                : capsuleTransform.position.y;
+        }
+        else if (playerRoot != null)
+        {
+            groundY = playerRoot.position.y;
+        }
+        else
+        {
+            return;
+        }
+
+        Vector3 center = playerRoot != null
+            ? new Vector3(playerRoot.position.x, groundY - 0.05f, playerRoot.position.z)
+            : new Vector3(0f, groundY - 0.05f, 0f);
+
+        GameObject fallbackGround = new GameObject("Locomotion Ground");
+        fallbackGround.transform.position = center;
+
+        BoxCollider fallbackCollider = fallbackGround.AddComponent<BoxCollider>();
+        fallbackCollider.size = new Vector3(500f, 0.1f, 500f);
     }
 
     private static T FindComponentByPath<T>(string path) where T : Component
