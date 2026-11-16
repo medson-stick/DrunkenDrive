@@ -4394,8 +4394,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 56ce3ad44b7d450dbfeb3a228e2b15b2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DrivingController
-  forwardSpeed: 4
-  maxSteerAngle: 90
+  forwardSpeed: 5
+  maxSteerAngle: 80
   turnSpeed: 60
   steerSign: 1
   lockPlayerLocomotion: 1
