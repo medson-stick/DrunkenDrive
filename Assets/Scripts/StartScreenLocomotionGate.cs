@@ -15,10 +15,9 @@ public class StartScreenLocomotionGate : MonoBehaviour
     private Oculus.Interaction.Locomotion.CharacterController locomotorCharacterController;
     private OVRPlayerController ovrPlayerController;
     private Transform capsuleTransform;
+    private Transform playerRoot;
     private Canvas startCanvas;
     private Button startButton;
-    private Vector3 cameraOffset;
-    private bool cameraOffsetInitialized;
     private float verticalVelocity;
     private bool locomotionUnlocked;
     private bool canMove;
@@ -64,7 +63,7 @@ public class StartScreenLocomotionGate : MonoBehaviour
             capsuleTransform = firstPersonLocomotor.transform;
         }
 
-        InitializeCameraOffset();
+        playerRoot = FindPlayerRoot();
         EnsureGround();
         RefreshMovementState(true);
     }
@@ -113,31 +112,40 @@ public class StartScreenLocomotionGate : MonoBehaviour
             }
         }
 
-        Vector3 horizontalDelta = direction * (MoveSpeed * Time.deltaTime);
-
-        if (capsuleTransform != null && locomotorCharacterController != null)
+        if (playerRoot == null)
         {
-            if (locomotorCharacterController.IsGrounded)
-            {
-                if (verticalVelocity < 0f)
-                {
-                    verticalVelocity = 0f;
-                }
-            }
-            else
-            {
-                verticalVelocity += Physics.gravity.y * GravityScale * Time.deltaTime;
-                verticalVelocity = Mathf.Max(verticalVelocity, TerminalVelocity);
-            }
+            return;
+        }
 
-            Vector3 verticalDelta = Vector3.up * (verticalVelocity * Time.deltaTime);
-            locomotorCharacterController.Move(horizontalDelta + verticalDelta);
-            SyncCameraToCapsule();
+        Vector3 horizontalDelta = direction * (MoveSpeed * Time.deltaTime);
+        bool hasGround = TryGetGroundDistance(out float groundDistance);
+        bool grounded = hasGround && groundDistance <= 0.05f;
+
+        if (grounded)
+        {
+            if (verticalVelocity < 0f)
+            {
+                verticalVelocity = 0f;
+            }
         }
         else
         {
-            cameraRig.transform.position += horizontalDelta;
+            verticalVelocity += Physics.gravity.y * GravityScale * Time.deltaTime;
+            verticalVelocity = Mathf.Max(verticalVelocity, TerminalVelocity);
         }
+
+        Vector3 verticalDelta = Vector3.up * (verticalVelocity * Time.deltaTime);
+
+        if (!grounded
+            && hasGround
+            && verticalVelocity < 0f
+            && groundDistance <= -verticalDelta.y + 0.02f)
+        {
+            verticalDelta.y = -groundDistance;
+            verticalVelocity = 0f;
+        }
+
+        MovePlayer(horizontalDelta + verticalDelta);
     }
 
     private void OnDestroy()
@@ -189,32 +197,110 @@ public class StartScreenLocomotionGate : MonoBehaviour
         }
     }
 
-    private void InitializeCameraOffset()
+    private Transform FindPlayerRoot()
     {
-        cameraOffsetInitialized = false;
-
-        if (cameraRig == null || capsuleTransform == null || capsuleTransform == cameraRig.transform)
+        if (cameraRig == null)
         {
-            return;
+            return null;
         }
 
-        if (cameraRig.transform.IsChildOf(capsuleTransform) || capsuleTransform.IsChildOf(cameraRig.transform))
+        if (capsuleTransform == null || capsuleTransform == cameraRig.transform)
         {
-            return;
+            return cameraRig.transform;
         }
 
-        cameraOffset = cameraRig.transform.position - capsuleTransform.position;
-        cameraOffsetInitialized = true;
+        if (cameraRig.transform.IsChildOf(capsuleTransform))
+        {
+            return capsuleTransform;
+        }
+
+        if (capsuleTransform.IsChildOf(cameraRig.transform))
+        {
+            return cameraRig.transform;
+        }
+
+        Transform candidate = cameraRig.transform.parent;
+        while (candidate != null)
+        {
+            if (capsuleTransform.IsChildOf(candidate))
+            {
+                return candidate;
+            }
+
+            candidate = candidate.parent;
+        }
+
+        return cameraRig.transform;
     }
 
-    private void SyncCameraToCapsule()
+    private bool TryGetGroundDistance(out float distance)
     {
-        if (!cameraOffsetInitialized || cameraRig == null || capsuleTransform == null)
+        distance = 0f;
+
+        Vector3 origin;
+        if (capsuleTransform != null && locomotorCharacterController != null)
+        {
+            Pose pose = locomotorCharacterController.Pose;
+            origin = pose.position
+                - Vector3.up * (locomotorCharacterController.Height * 0.5f + locomotorCharacterController.SkinWidth);
+        }
+        else if (capsuleTransform != null)
+        {
+            origin = capsuleTransform.position;
+        }
+        else
+        {
+            origin = playerRoot.position;
+        }
+
+        origin += Vector3.up * 0.05f;
+
+        RaycastHit[] hits = Physics.RaycastAll(origin, Vector3.down, 100f, ~0, QueryTriggerInteraction.Ignore);
+        float closest = float.PositiveInfinity;
+
+        foreach (RaycastHit hit in hits)
+        {
+            Transform hitTransform = hit.collider.transform;
+
+            if (hitTransform == playerRoot || hitTransform.IsChildOf(playerRoot))
+            {
+                continue;
+            }
+
+            if (capsuleTransform != null
+                && (hitTransform == capsuleTransform || hitTransform.IsChildOf(capsuleTransform)))
+            {
+                continue;
+            }
+
+            if (hit.distance < closest)
+            {
+                closest = hit.distance;
+            }
+        }
+
+        if (float.IsPositiveInfinity(closest))
+        {
+            return false;
+        }
+
+        distance = Mathf.Max(0f, closest - 0.05f);
+        return true;
+    }
+
+    private void MovePlayer(Vector3 delta)
+    {
+        playerRoot.position += delta;
+
+        if (capsuleTransform == null
+            || capsuleTransform == playerRoot
+            || capsuleTransform.IsChildOf(playerRoot)
+            || playerRoot.IsChildOf(capsuleTransform))
         {
             return;
         }
 
-        cameraRig.transform.position = capsuleTransform.position + cameraOffset;
+        capsuleTransform.position += delta;
     }
 
     private static void EnsureGround()
