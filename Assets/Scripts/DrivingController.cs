@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Oculus.Interaction;
 using Oculus.Interaction.Grab;
 using Oculus.Interaction.GrabAPI;
@@ -6,6 +7,7 @@ using Oculus.Interaction.Locomotion;
 using Oculus.Interaction.Surfaces;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.UI;
 
 [DefaultExecutionOrder(10000)]
 public class DrivingController : MonoBehaviour
@@ -18,6 +20,7 @@ public class DrivingController : MonoBehaviour
     public UnityEvent onCrash = new UnityEvent();
 
     private bool crashed;
+    private readonly List<GameObject> hiddenCrashPanels = new List<GameObject>();
     private SteeringWheelTransformer steeringWheel;
     private OVRCameraRig cameraRig;
     private CapsuleCollider playerCapsule;
@@ -35,6 +38,7 @@ public class DrivingController : MonoBehaviour
         LockPlayerLocomotion();
         SetUpCameraAlignment();
         SetUpCarCollision();
+        HideCrashPanelsAtStart();
 
         Transform wheel = FindSteeringWheel();
         if (wheel != null)
@@ -209,6 +213,57 @@ public class DrivingController : MonoBehaviour
             Mathf.Abs(localSize.z));
     }
 
+    private void HideCrashPanelsAtStart()
+    {
+        foreach (Transform candidate in FindObjectsByType<Transform>(FindObjectsInactive.Include))
+        {
+            string name = candidate.name.ToLowerInvariant();
+
+            if (name.Contains("crash")
+                || name.Contains("game over")
+                || name.Contains("gameover")
+                || name.Contains("wreck"))
+            {
+                HidePanel(candidate.gameObject);
+            }
+        }
+
+        foreach (Image image in FindObjectsByType<Image>(FindObjectsInactive.Include))
+        {
+            if (!image.isActiveAndEnabled || !IsGrey(image.color))
+            {
+                continue;
+            }
+
+            Canvas canvas = image.GetComponentInParent<Canvas>();
+            HidePanel(canvas != null ? canvas.gameObject : image.gameObject);
+        }
+    }
+
+    private void HidePanel(GameObject panel)
+    {
+        if (panel == null || !panel.activeInHierarchy)
+        {
+            return;
+        }
+
+        panel.SetActive(false);
+
+        if (!hiddenCrashPanels.Contains(panel))
+        {
+            hiddenCrashPanels.Add(panel);
+        }
+    }
+
+    private static bool IsGrey(Color color)
+    {
+        return color.a > 0.2f
+            && color.r > 0.2f
+            && color.r < 0.95f
+            && Mathf.Abs(color.r - color.g) < 0.08f
+            && Mathf.Abs(color.g - color.b) < 0.08f;
+    }
+
     private void Update()
     {
         if (crashed)
@@ -363,6 +418,14 @@ public class DrivingController : MonoBehaviour
         if (steeringWheel != null)
         {
             steeringWheel.enabled = false;
+        }
+
+        foreach (GameObject panel in hiddenCrashPanels)
+        {
+            if (panel != null)
+            {
+                panel.SetActive(true);
+            }
         }
 
         onCrash.Invoke();
