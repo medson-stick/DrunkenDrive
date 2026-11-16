@@ -3278,6 +3278,10 @@ PrefabInstance:
       propertyPath: m_UseGravity
       value: 1
       objectReference: {fileID: 0}
+    - target: {fileID: 3507698015348867993, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
+      propertyPath: m_IsKinematic
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 3542397485145280898, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
       propertyPath: m_TagString
       value: Furniture
@@ -3289,6 +3293,10 @@ PrefabInstance:
     - target: {fileID: 4157844514068561411, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
       propertyPath: m_UseGravity
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 4157844514068561411, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
+      propertyPath: m_IsKinematic
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4625633165912937798, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
       propertyPath: m_TagString
@@ -3353,6 +3361,10 @@ PrefabInstance:
     - target: {fileID: 5640387294196434706, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
       propertyPath: m_UseGravity
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 5640387294196434706, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
+      propertyPath: m_IsKinematic
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5693934185618408264, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
       propertyPath: m_TagString
