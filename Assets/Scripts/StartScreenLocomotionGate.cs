@@ -10,8 +10,9 @@ public class StartScreenLocomotionGate : MonoBehaviour
 
     private OVRCameraRig cameraRig;
     private FirstPersonLocomotor firstPersonLocomotor;
+    private Oculus.Interaction.Locomotion.CharacterController locomotorCharacterController;
     private OVRPlayerController ovrPlayerController;
-    private Transform playerRoot;
+    private Transform capsuleTransform;
     private Canvas startCanvas;
     private Button startButton;
     private bool locomotionUnlocked;
@@ -31,28 +32,35 @@ public class StartScreenLocomotionGate : MonoBehaviour
         firstPersonLocomotor = UnityEngine.Object.FindAnyObjectByType<FirstPersonLocomotor>(FindObjectsInactive.Include);
         ovrPlayerController = UnityEngine.Object.FindAnyObjectByType<OVRPlayerController>(FindObjectsInactive.Include);
 
-        EnsureGround();
-
-        if (firstPersonLocomotor == null && ovrPlayerController == null && cameraRig != null)
+        if (firstPersonLocomotor != null)
         {
-            CreateFallbackLocomotion();
+            locomotorCharacterController =
+                firstPersonLocomotor.GetComponentInParent<Oculus.Interaction.Locomotion.CharacterController>();
+            if (locomotorCharacterController == null)
+            {
+                locomotorCharacterController =
+                    firstPersonLocomotor.GetComponentInChildren<Oculus.Interaction.Locomotion.CharacterController>();
+            }
+
+            capsuleTransform = locomotorCharacterController != null
+                ? locomotorCharacterController.transform
+                : firstPersonLocomotor.transform;
         }
 
-        ConfigureFirstPersonLocomotor();
-        RefreshMovementState(true);
-    }
-
-    private void Start()
-    {
-        ConfigureFirstPersonLocomotor();
+        EnsureGround();
         RefreshMovementState(true);
     }
 
     private void Update()
     {
+        if (firstPersonLocomotor != null && firstPersonLocomotor.enabled)
+        {
+            firstPersonLocomotor.enabled = false;
+        }
+
         RefreshMovementState(false);
 
-        if (!canMove || firstPersonLocomotor != null || ovrPlayerController != null || playerRoot == null)
+        if (!canMove || ovrPlayerController != null || cameraRig == null)
         {
             return;
         }
@@ -63,15 +71,16 @@ public class StartScreenLocomotionGate : MonoBehaviour
             return;
         }
 
-        Transform head = cameraRig != null && cameraRig.centerEyeAnchor != null
+        Transform head = cameraRig.centerEyeAnchor != null
             ? cameraRig.centerEyeAnchor
-            : transform;
+            : cameraRig.transform;
 
         Vector3 forward = head.forward;
         forward.y = 0f;
         if (forward.sqrMagnitude < 0.0001f)
         {
-            forward = transform.forward;
+            forward = cameraRig.transform.forward;
+            forward.y = 0f;
         }
 
         Vector3 right = head.right;
@@ -86,7 +95,7 @@ public class StartScreenLocomotionGate : MonoBehaviour
             direction.Normalize();
         }
 
-        playerRoot.position += direction * (MoveSpeed * Time.deltaTime);
+        MovePlayer(direction * (MoveSpeed * Time.deltaTime));
     }
 
     private void OnDestroy()
@@ -123,7 +132,7 @@ public class StartScreenLocomotionGate : MonoBehaviour
 
         if (firstPersonLocomotor != null)
         {
-            firstPersonLocomotor.enabled = canMove;
+            firstPersonLocomotor.enabled = false;
         }
 
         if (ovrPlayerController != null)
@@ -133,26 +142,28 @@ public class StartScreenLocomotionGate : MonoBehaviour
         }
     }
 
-    private void ConfigureFirstPersonLocomotor()
+    private void MovePlayer(Vector3 delta)
     {
-        if (firstPersonLocomotor == null || cameraRig == null)
+        if (capsuleTransform == null || capsuleTransform == cameraRig.transform)
         {
+            cameraRig.transform.position += delta;
             return;
         }
 
-        firstPersonLocomotor.InjectPlayerOrigin(cameraRig.transform);
-
-        if (cameraRig.centerEyeAnchor != null)
+        if (cameraRig.transform.IsChildOf(capsuleTransform))
         {
-            firstPersonLocomotor.InjectPlayerEyes(cameraRig.centerEyeAnchor);
+            capsuleTransform.position += delta;
+            return;
         }
-    }
 
-    private void CreateFallbackLocomotion()
-    {
-        playerRoot = new GameObject("Locomotion Player").transform;
-        playerRoot.SetPositionAndRotation(cameraRig.transform.position, cameraRig.transform.rotation);
-        cameraRig.transform.SetParent(playerRoot, true);
+        if (capsuleTransform.IsChildOf(cameraRig.transform))
+        {
+            cameraRig.transform.position += delta;
+            return;
+        }
+
+        capsuleTransform.position += delta;
+        cameraRig.transform.position += delta;
     }
 
     private static void EnsureGround()
