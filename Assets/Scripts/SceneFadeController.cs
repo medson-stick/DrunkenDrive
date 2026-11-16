@@ -9,6 +9,7 @@ public class SceneFadeController : MonoBehaviour
 
     private static SceneFadeController instance;
 
+    private GameObject fadeOverlay;
     private OVRScreenFade screenFade;
     private bool transitioning;
 
@@ -43,11 +44,9 @@ public class SceneFadeController : MonoBehaviour
         instance = this;
         DontDestroyOnLoad(gameObject);
 
-        screenFade = GetComponent<OVRScreenFade>();
-        if (screenFade == null)
-        {
-            screenFade = gameObject.AddComponent<OVRScreenFade>();
-        }
+        fadeOverlay = new GameObject("Fade Overlay");
+        fadeOverlay.transform.SetParent(transform, false);
+        screenFade = fadeOverlay.AddComponent<OVRScreenFade>();
 
         screenFade.fadeTime = FadeDuration;
         screenFade.fadeColor = Color.black;
@@ -71,6 +70,11 @@ public class SceneFadeController : MonoBehaviour
             return;
         }
 
+        if (fadeOverlay != null && !fadeOverlay.activeSelf)
+        {
+            fadeOverlay.SetActive(true);
+        }
+
         StartCoroutine(TransitionRoutine(sceneName));
     }
 
@@ -89,6 +93,11 @@ public class SceneFadeController : MonoBehaviour
 
         screenFade.FadeIn();
         yield return new WaitForSeconds(FadeDuration);
+
+        if (fadeOverlay != null)
+        {
+            fadeOverlay.SetActive(false);
+        }
 
         transitioning = false;
     }

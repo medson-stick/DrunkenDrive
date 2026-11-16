@@ -257,9 +257,9 @@ public class DrivingController : MonoBehaviour
 
     private static bool IsGrey(Color color)
     {
-        return color.a > 0.2f
-            && color.r > 0.2f
-            && color.r < 0.95f
+        return color.a > 0.05f
+            && color.r > 0.02f
+            && color.r < 0.98f
             && Mathf.Abs(color.r - color.g) < 0.08f
             && Mathf.Abs(color.g - color.b) < 0.08f;
     }
