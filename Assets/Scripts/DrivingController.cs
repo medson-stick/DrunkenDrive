@@ -209,6 +209,11 @@ public class DrivingController : MonoBehaviour
             AddWheelColliders(wheel);
         }
 
+        foreach (MeshCollider meshCollider in wheel.GetComponentsInChildren<MeshCollider>(true))
+        {
+            meshCollider.convex = true;
+        }
+
         Rigidbody body = wheel.GetComponent<Rigidbody>();
         if (body == null)
         {
@@ -302,17 +307,9 @@ public class DrivingController : MonoBehaviour
 
     private static void AddWheelColliders(Transform wheel)
     {
-        MeshFilter[] meshFilters = wheel.GetComponentsInChildren<MeshFilter>(true);
-
-        foreach (MeshFilter meshFilter in meshFilters)
+        foreach (MeshCollider meshCollider in wheel.GetComponentsInChildren<MeshCollider>(true))
         {
-            if (meshFilter.sharedMesh == null || meshFilter.GetComponent<Collider>() != null)
-            {
-                continue;
-            }
-
-            MeshCollider meshCollider = meshFilter.gameObject.AddComponent<MeshCollider>();
-            meshCollider.sharedMesh = meshFilter.sharedMesh;
+            meshCollider.convex = true;
         }
 
         if (wheel.GetComponentInChildren<Collider>() != null)
