@@ -1,11 +1,15 @@
-﻿using Oculus.Interaction.Locomotion;
+using Oculus.Interaction.Locomotion;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 public class StartScreenLocomotionGate : MonoBehaviour
 {
+    private const string UiInterfacePath = "UIInterface";
     private const string CanvasPath = "UIInterface/Canvas";
     private const string StartButtonPath = "UIInterface/Canvas/StartPanel/StartButton";
+    private const string HomeSceneName = "homescene";
+    private const string DrivingSceneName = "DrivingScene";
     private const float MoveSpeed = 2.5f;
     private const float GravityScale = 1f;
     private const float TerminalVelocity = -20f;
@@ -16,15 +20,62 @@ public class StartScreenLocomotionGate : MonoBehaviour
     private OVRPlayerController ovrPlayerController;
     private Transform capsuleTransform;
     private Transform playerRoot;
+    private Transform uiInterface;
     private Canvas startCanvas;
     private Button startButton;
     private float verticalVelocity;
-    private bool locomotionUnlocked;
     private bool canMove;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetStatics()
+    {
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+    }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    private static void Initialize()
+    {
+        SceneManager.sceneLoaded -= OnSceneLoaded;
+        SceneManager.sceneLoaded += OnSceneLoaded;
+        EnsureGate(SceneManager.GetActiveScene());
+    }
+
+    private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        EnsureGate(scene);
+    }
+
+    private static void EnsureGate(Scene scene)
+    {
+        if (!scene.IsValid()
+            || !string.Equals(scene.name, HomeSceneName, System.StringComparison.OrdinalIgnoreCase))
+        {
+            return;
+        }
+
+        if (UnityEngine.Object.FindAnyObjectByType<StartScreenLocomotionGate>(
+                FindObjectsInactive.Include) != null)
+        {
+            return;
+        }
+
+        OVRCameraRig rig = UnityEngine.Object.FindAnyObjectByType<OVRCameraRig>(
+            FindObjectsInactive.Include);
+        GameObject gateObject = rig != null ? rig.gameObject : new GameObject("StartScreenLocomotionGate");
+        gateObject.AddComponent<StartScreenLocomotionGate>();
+    }
 
     private void Awake()
     {
+        if (string.Equals(SceneManager.GetActiveScene().name, DrivingSceneName, System.StringComparison.OrdinalIgnoreCase))
+        {
+            DisableExternalLocomotion();
+            enabled = false;
+            return;
+        }
+
         cameraRig = UnityEngine.Object.FindAnyObjectByType<OVRCameraRig>(FindObjectsInactive.Include);
+        uiInterface = FindComponentByPath<Transform>(UiInterfacePath);
         startCanvas = FindComponentByPath<Canvas>(CanvasPath);
         startButton = FindComponentByPath<Button>(StartButtonPath);
 
@@ -81,6 +132,12 @@ public class StartScreenLocomotionGate : MonoBehaviour
 
     private void Update()
     {
+        if (string.Equals(SceneManager.GetActiveScene().name, DrivingSceneName, System.StringComparison.OrdinalIgnoreCase))
+        {
+            canMove = false;
+            return;
+        }
+
         if (firstPersonLocomotor != null && firstPersonLocomotor.enabled)
         {
             firstPersonLocomotor.enabled = false;
@@ -219,9 +276,11 @@ public class StartScreenLocomotionGate : MonoBehaviour
 
     private void UnlockLocomotion()
     {
-        locomotionUnlocked = true;
-
-        if (startCanvas != null)
+        if (uiInterface != null && !transform.IsChildOf(uiInterface))
+        {
+            uiInterface.gameObject.SetActive(false);
+        }
+        else if (startCanvas != null)
         {
             startCanvas.gameObject.SetActive(false);
         }
@@ -231,8 +290,10 @@ public class StartScreenLocomotionGate : MonoBehaviour
 
     private void RefreshMovementState(bool force)
     {
-        bool blockedByScreen = startCanvas != null && startCanvas.gameObject.activeInHierarchy;
-        bool shouldMove = !blockedByScreen && (locomotionUnlocked || startCanvas == null);
+        bool canvasActive = startCanvas != null && startCanvas.isActiveAndEnabled;
+        bool buttonsActive = HasActiveButtons(uiInterface);
+        bool blockedByScreen = canvasActive || buttonsActive;
+        bool shouldMove = !blockedByScreen;
 
         if (!force && shouldMove == canMove)
         {
@@ -255,7 +316,26 @@ public class StartScreenLocomotionGate : MonoBehaviour
         {
             ovrPlayerController.EnableLinearMovement = canMove;
             ovrPlayerController.EnableRotation = canMove;
+            ovrPlayerController.enabled = canMove;
         }
+    }
+
+    private static bool HasActiveButtons(Transform root)
+    {
+        if (root == null)
+        {
+            return false;
+        }
+
+        foreach (Button button in root.GetComponentsInChildren<Button>(true))
+        {
+            if (button.isActiveAndEnabled)
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private void MoveWithCharacterController(Vector3 desiredDelta)
