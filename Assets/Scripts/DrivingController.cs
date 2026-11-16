@@ -278,6 +278,9 @@ public class DrivingController : MonoBehaviour
             QueryTriggerInteraction.Ignore);
 
         float allowedDistance = distance;
+        float nearestDistance = float.MaxValue;
+        Collider nearestCollider = null;
+        Vector3 nearestNormal = Vector3.zero;
 
         foreach (RaycastHit hit in hits)
         {
@@ -286,11 +289,11 @@ public class DrivingController : MonoBehaviour
                 continue;
             }
 
-            if (hit.distance > 0.01f
-                && Mathf.Abs(hit.normal.y) < 0.7f
-                && HasTag(hit.collider.transform, "Crash"))
+            if (hit.distance < nearestDistance)
             {
-                TriggerCrash();
+                nearestDistance = hit.distance;
+                nearestCollider = hit.collider;
+                nearestNormal = hit.normal;
             }
 
             if (hit.distance < allowedDistance)
@@ -300,6 +303,23 @@ public class DrivingController : MonoBehaviour
         }
 
         transform.position += direction * allowedDistance;
+
+        if (nearestCollider != null)
+        {
+            float impact = Vector3.Dot(direction, -nearestNormal);
+
+            if (nearestDistance > 0.01f
+                && impact > 0.25f
+                && Mathf.Abs(nearestNormal.y) < 0.7f
+                && HasTag(nearestCollider.transform, "Crash"))
+            {
+                Debug.LogWarning(
+                    $"[Crash] Car hit '{nearestCollider.name}' under '{nearestCollider.transform.root.name}', " +
+                    $"distance={nearestDistance:F2}, normal={nearestNormal}, impact={impact:F2}.",
+                    nearestCollider);
+                TriggerCrash();
+            }
+        }
     }
 
     private bool OverlapsObstacle(Vector3 center, Vector3 halfExtents, Quaternion rotation)
