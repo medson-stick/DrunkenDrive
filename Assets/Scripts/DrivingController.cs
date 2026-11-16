@@ -6,6 +6,7 @@ using Oculus.Interaction.Locomotion;
 using Oculus.Interaction.Surfaces;
 using UnityEngine;
 
+[DefaultExecutionOrder(10000)]
 public class DrivingController : MonoBehaviour
 {
     [SerializeField] private float forwardSpeed = 5f;
@@ -15,16 +16,100 @@ public class DrivingController : MonoBehaviour
     [SerializeField] private bool lockPlayerLocomotion = true;
 
     private SteeringWheelTransformer steeringWheel;
+    private OVRCameraRig cameraRig;
+    private CapsuleCollider playerCapsule;
+    private Transform interactionRig;
 
     private void Awake()
     {
         LockPlayerLocomotion();
+        SetUpCameraAlignment();
 
         Transform wheel = FindSteeringWheel();
         if (wheel != null)
         {
             SetUpSteeringWheel(wheel);
         }
+    }
+
+    private void LateUpdate()
+    {
+        if (cameraRig == null || cameraRig.centerEyeAnchor == null || playerCapsule == null)
+        {
+            return;
+        }
+
+        float capsuleTop = playerCapsule.bounds.max.y;
+        float cameraY = cameraRig.centerEyeAnchor.position.y;
+        float delta = cameraY - capsuleTop;
+
+        if (Mathf.Abs(delta) < 0.001f)
+        {
+            return;
+        }
+
+        Transform rigRoot = cameraRig.transform;
+        rigRoot.position -= Vector3.up * delta;
+
+        if (interactionRig != null && interactionRig != rigRoot)
+        {
+            interactionRig.position += Vector3.up * delta;
+        }
+        else
+        {
+            playerCapsule.transform.position += Vector3.up * delta;
+        }
+    }
+
+    private void SetUpCameraAlignment()
+    {
+        cameraRig = UnityEngine.Object.FindAnyObjectByType<OVRCameraRig>(FindObjectsInactive.Include);
+
+        Oculus.Interaction.Locomotion.CharacterController locomotor =
+            UnityEngine.Object.FindAnyObjectByType<Oculus.Interaction.Locomotion.CharacterController>(
+                FindObjectsInactive.Include);
+
+        if (locomotor != null)
+        {
+            playerCapsule = locomotor.GetComponent<CapsuleCollider>();
+            if (playerCapsule == null)
+            {
+                playerCapsule = locomotor.GetComponentInChildren<CapsuleCollider>();
+            }
+        }
+
+        if (playerCapsule == null)
+        {
+            CapsuleCollider[] capsules =
+                UnityEngine.Object.FindObjectsByType<CapsuleCollider>(FindObjectsInactive.Include);
+
+            foreach (CapsuleCollider capsule in capsules)
+            {
+                if (capsule.gameObject.name.Contains("PlayerController"))
+                {
+                    playerCapsule = capsule;
+                    break;
+                }
+            }
+
+            if (playerCapsule == null && capsules.Length > 0)
+            {
+                playerCapsule = capsules[0];
+            }
+        }
+
+        if (playerCapsule == null || cameraRig == null)
+        {
+            return;
+        }
+
+        Transform candidate = playerCapsule.transform;
+        while (candidate.parent != null && candidate.parent != cameraRig.transform)
+        {
+            candidate = candidate.parent;
+        }
+
+        interactionRig = candidate.parent == cameraRig.transform ? candidate : null;
     }
 
     private void Update()
