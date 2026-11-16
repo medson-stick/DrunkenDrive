@@ -19,6 +19,8 @@ public class StartScreenLocomotionGate : MonoBehaviour
     private Canvas startCanvas;
     private Button startButton;
     private float verticalVelocity;
+    private float groundY;
+    private bool hasGroundY;
     private bool locomotionUnlocked;
     private bool canMove;
 
@@ -35,6 +37,18 @@ public class StartScreenLocomotionGate : MonoBehaviour
 
         firstPersonLocomotor = UnityEngine.Object.FindAnyObjectByType<FirstPersonLocomotor>(FindObjectsInactive.Include);
         ovrPlayerController = UnityEngine.Object.FindAnyObjectByType<OVRPlayerController>(FindObjectsInactive.Include);
+
+        if (cameraRig != null)
+        {
+            Rigidbody cameraRigBody = cameraRig.GetComponent<Rigidbody>();
+            if (cameraRigBody != null)
+            {
+                cameraRigBody.useGravity = false;
+                cameraRigBody.isKinematic = true;
+            }
+        }
+
+        DisableExternalLocomotion();
 
         if (firstPersonLocomotor != null)
         {
@@ -167,6 +181,81 @@ public class StartScreenLocomotionGate : MonoBehaviour
         }
 
         MovePlayer(horizontalDelta + verticalDelta);
+    }
+
+    private void LateUpdate()
+    {
+        if (!hasGroundY || playerRoot == null)
+        {
+            return;
+        }
+
+        float feetY;
+
+        if (locomotorCharacterController != null)
+        {
+            Pose pose = locomotorCharacterController.Pose;
+            feetY = pose.position.y
+                - (locomotorCharacterController.Height * 0.5f + locomotorCharacterController.SkinWidth);
+        }
+        else if (capsuleTransform != null)
+        {
+            Collider capsuleCollider = capsuleTransform.GetComponentInChildren<Collider>();
+            feetY = capsuleCollider != null
+                ? capsuleCollider.bounds.min.y
+                : capsuleTransform.position.y;
+        }
+        else
+        {
+            feetY = playerRoot.position.y;
+        }
+
+        if (feetY >= groundY - 0.05f)
+        {
+            return;
+        }
+
+        float correction = groundY - feetY;
+        playerRoot.position += Vector3.up * correction;
+
+        if (capsuleTransform != null
+            && capsuleTransform != playerRoot
+            && !capsuleTransform.IsChildOf(playerRoot)
+            && !playerRoot.IsChildOf(capsuleTransform))
+        {
+            capsuleTransform.position += Vector3.up * correction;
+        }
+
+        verticalVelocity = 0f;
+    }
+
+    private static void DisableExternalLocomotion()
+    {
+        foreach (FirstPersonLocomotor locomotor in UnityEngine.Object.FindObjectsByType<FirstPersonLocomotor>(
+                     FindObjectsInactive.Include))
+        {
+            locomotor.enabled = false;
+        }
+
+        foreach (FlyingLocomotor locomotor in UnityEngine.Object.FindObjectsByType<FlyingLocomotor>(
+                     FindObjectsInactive.Include))
+        {
+            locomotor.enabled = false;
+        }
+
+        foreach (PlayerLocomotor locomotor in UnityEngine.Object.FindObjectsByType<PlayerLocomotor>(
+                     FindObjectsInactive.Include))
+        {
+            locomotor.enabled = false;
+        }
+
+        foreach (OVRPlayerController controller in UnityEngine.Object.FindObjectsByType<OVRPlayerController>(
+                     FindObjectsInactive.Include))
+        {
+            controller.EnableLinearMovement = false;
+            controller.EnableRotation = false;
+            controller.enabled = false;
+        }
     }
 
     private void OnDestroy()
@@ -404,6 +493,9 @@ public class StartScreenLocomotionGate : MonoBehaviour
 
     private void EnsureGround()
     {
+        hasGroundY = false;
+        groundY = 0f;
+
         GameObject floor = GameObject.Find("Scene/Building/Floor");
         if (floor == null)
         {
@@ -430,6 +522,8 @@ public class StartScreenLocomotionGate : MonoBehaviour
                 BoxCollider box = ground.AddComponent<BoxCollider>();
                 box.size = size;
                 createdGround = true;
+                groundY = Mathf.Max(groundY, bounds.max.y);
+                hasGroundY = true;
             }
 
             if (createdGround)
@@ -470,6 +564,9 @@ public class StartScreenLocomotionGate : MonoBehaviour
         Vector3 center = playerRoot != null
             ? new Vector3(playerRoot.position.x, groundY - 0.05f, playerRoot.position.z)
             : new Vector3(0f, groundY - 0.05f, 0f);
+
+        this.groundY = groundY;
+        hasGroundY = true;
 
         GameObject fallbackGround = new GameObject("Locomotion Ground");
         fallbackGround.transform.position = center;
