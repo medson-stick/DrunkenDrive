@@ -168,15 +168,32 @@ public class DrivingController : MonoBehaviour
 
     private Transform FindSteeringWheel()
     {
+        Transform best = null;
+        int bestDepth = int.MaxValue;
+
         foreach (Transform child in GetComponentsInChildren<Transform>(true))
         {
-            if (child.name == "SteeringWheel")
+            if (child.name != "SteeringWheel")
             {
-                return child;
+                continue;
+            }
+
+            int depth = 0;
+            Transform current = child;
+            while (current != null && current != transform)
+            {
+                depth++;
+                current = current.parent;
+            }
+
+            if (depth < bestDepth)
+            {
+                best = child;
+                bestDepth = depth;
             }
         }
 
-        return null;
+        return best;
     }
 
     private void SetUpSteeringWheel(Transform wheel)

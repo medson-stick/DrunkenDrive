@@ -18,7 +18,7 @@ public class SteeringWheelTransformer : MonoBehaviour, ITransformer
     {
         this.grabbable = grabbable;
         referenceSpace = transform.parent != null ? transform.parent : transform;
-        localAxis = DetectRotationAxis();
+        localAxis = Vector3.up;
     }
 
     public void BeginTransform()
@@ -102,55 +102,4 @@ public class SteeringWheelTransformer : MonoBehaviour, ITransformer
         return true;
     }
 
-    private Vector3 DetectRotationAxis()
-    {
-        bool hasBounds = false;
-        Bounds localBounds = new Bounds();
-
-        foreach (MeshFilter meshFilter in GetComponentsInChildren<MeshFilter>(true))
-        {
-            if (meshFilter.sharedMesh == null)
-            {
-                continue;
-            }
-
-            Bounds meshBounds = meshFilter.sharedMesh.bounds;
-            Vector3 min = meshBounds.min;
-            Vector3 max = meshBounds.max;
-
-            for (int i = 0; i < 8; i++)
-            {
-                Vector3 corner = new Vector3(
-                    (i & 1) == 0 ? min.x : max.x,
-                    (i & 2) == 0 ? min.y : max.y,
-                    (i & 4) == 0 ? min.z : max.z);
-
-                Vector3 worldCorner = meshFilter.transform.TransformPoint(corner);
-                Vector3 localCorner = transform.InverseTransformPoint(worldCorner);
-
-                if (!hasBounds)
-                {
-                    localBounds = new Bounds(localCorner, Vector3.zero);
-                    hasBounds = true;
-                }
-                else
-                {
-                    localBounds.Encapsulate(localCorner);
-                }
-            }
-        }
-
-        if (!hasBounds)
-        {
-            return Vector3.forward;
-        }
-
-        Vector3 size = localBounds.size;
-        if (size.x <= size.y && size.x <= size.z)
-        {
-            return Vector3.right;
-        }
-
-        return size.y <= size.z ? Vector3.up : Vector3.forward;
-    }
 }
