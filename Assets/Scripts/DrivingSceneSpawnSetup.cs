@@ -57,19 +57,36 @@ public static class DrivingSceneSpawnSetup
             return;
         }
 
+        DrivingSceneSpawnConfig config = Object.FindAnyObjectByType<DrivingSceneSpawnConfig>(
+            FindObjectsInactive.Include);
+
         if (SceneTransitionContext.ComingFrom(PartySceneName))
         {
-            Transform leaveTrigger = FindLeaveTrigger();
-            Vector3 authoredPosition = car.transform.position;
-            Quaternion authoredRotation = car.transform.rotation;
+            Transform partySpawn = config != null ? config.PartySpawnPoint : null;
+            Transform partyFacing = config != null ? config.PartyFacingTarget : null;
 
-            if (leaveTrigger != null)
+            if (partySpawn != null)
             {
-                Vector3 spawnPosition = leaveTrigger.position
-                    + leaveTrigger.TransformDirection(Vector3.down) * PartySpawnOffset;
-                spawnPosition.y = authoredPosition.y;
+                car.transform.SetPositionAndRotation(
+                    partySpawn.position,
+                    GetFacing(partySpawn.position, partyFacing, partySpawn.rotation));
+            }
+            else
+            {
+                Transform leaveTrigger = FindLeaveTrigger();
+                Vector3 authoredPosition = car.transform.position;
+                Quaternion authoredRotation = car.transform.rotation;
 
-                car.transform.SetPositionAndRotation(spawnPosition, authoredRotation);
+                if (leaveTrigger != null)
+                {
+                    Vector3 spawnPosition = leaveTrigger.position
+                        + leaveTrigger.TransformDirection(Vector3.down) * PartySpawnOffset;
+                    spawnPosition.y = authoredPosition.y;
+
+                    car.transform.SetPositionAndRotation(
+                        spawnPosition,
+                        GetFacing(spawnPosition, partyFacing, authoredRotation));
+                }
             }
 
             BeerDrunkEffect effect = BeerDrunkEffect.Instance;
@@ -82,10 +99,38 @@ public static class DrivingSceneSpawnSetup
         }
         else
         {
+            if (config != null && config.HomeSpawnPoint != null)
+            {
+                car.transform.SetPositionAndRotation(
+                    config.HomeSpawnPoint.position,
+                    GetFacing(
+                        config.HomeSpawnPoint.position,
+                        config.HomeFacingTarget,
+                        config.HomeSpawnPoint.rotation));
+            }
+
             DrunkProgress.Reset();
         }
 
         SceneTransitionContext.Clear();
+    }
+
+    private static Quaternion GetFacing(Vector3 spawnPosition, Transform facingTarget, Quaternion fallback)
+    {
+        if (facingTarget == null)
+        {
+            return fallback;
+        }
+
+        Vector3 forward = facingTarget.position - spawnPosition;
+        forward.y = 0f;
+
+        if (forward.sqrMagnitude < 0.0001f)
+        {
+            return fallback;
+        }
+
+        return Quaternion.LookRotation(forward.normalized, Vector3.up);
     }
 
     private static Transform FindLeaveTrigger()
