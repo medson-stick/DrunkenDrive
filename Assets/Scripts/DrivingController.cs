@@ -224,6 +224,14 @@ public class DrivingController : MonoBehaviour
             steeringWheel = wheel.gameObject.AddComponent<SteeringWheelTransformer>();
         }
 
+        foreach (MonoBehaviour behaviour in wheel.GetComponents<MonoBehaviour>())
+        {
+            if (behaviour != steeringWheel && behaviour is ITransformer)
+            {
+                Destroy(behaviour);
+            }
+        }
+
         Grabbable grabbable = wheel.GetComponent<Grabbable>();
         if (grabbable == null)
         {
@@ -253,6 +261,14 @@ public class DrivingController : MonoBehaviour
             body,
             GrabbingRule.DefaultPinchRule,
             GrabbingRule.DefaultPalmRule);
+
+        SteeringWheelHandGrabMovement handGrabMovement = wheel.GetComponent<SteeringWheelHandGrabMovement>();
+        if (handGrabMovement == null)
+        {
+            handGrabMovement = wheel.gameObject.AddComponent<SteeringWheelHandGrabMovement>();
+        }
+
+        handGrabInteractable.InjectOptionalMovementProvider(handGrabMovement);
 
         Collider wheelCollider = wheel.GetComponentInChildren<Collider>();
         if (wheelCollider == null)
