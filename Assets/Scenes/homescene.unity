@@ -6672,7 +6672,7 @@ Transform:
   m_GameObject: {fileID: 804754560}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 1.66, y: 11.04, z: 4.81}
+  m_LocalPosition: {x: 1.66, y: 10.17, z: 4.81}
   m_LocalScale: {x: 1, y: 1.5254, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -13295,9 +13295,9 @@ MonoBehaviour:
   m_GameObject: {fileID: 1521281168}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 17e259d5bea71204da016ceac72c75ce, type: 3}
+  m_Script: {fileID: 11500000, guid: d4790974a6004e709e0996f9df501e25, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::NewMonoBehaviourScript
+  m_EditorClassIdentifier: Assembly-CSharp::SceneTransitionTrigger
 --- !u!64 &1521281171
 MeshCollider:
   m_ObjectHideFlags: 0
@@ -13386,8 +13386,8 @@ Transform:
   m_GameObject: {fileID: 1521281168}
   serializedVersion: 2
   m_LocalRotation: {x: 0.7071068, y: 0, z: 0, w: 0.7071068}
-  m_LocalPosition: {x: -15.9, y: 1.33, z: 19.34}
-  m_LocalScale: {x: 7.3308315, y: 3.7748, z: 1}
+  m_LocalPosition: {x: -15.9, y: 1.33, z: 18.15}
+  m_LocalScale: {x: 11.44856, y: 8.522193, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 0}
