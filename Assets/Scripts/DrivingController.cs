@@ -27,11 +27,8 @@ public class DrivingController : MonoBehaviour
     private Transform interactionRig;
     private BoxCollider carCollider;
     private Vector3 manualLastDirection;
-    private Quaternion manualStartRotation;
     private float manualAngle;
-    private float manualStartAngle;
     private bool manualActive;
-    private bool manualHasAngle;
 
     private void Awake()
     {
@@ -278,10 +275,7 @@ public class DrivingController : MonoBehaviour
 
         if (steeringWheel != null)
         {
-            float angle = steeringWheel.IsGrabbed || !manualHasAngle
-                ? steeringWheel.Angle
-                : manualAngle;
-
+            float angle = steeringWheel.Angle;
             angle = Mathf.Clamp(angle, -maxSteerAngle, maxSteerAngle);
             steer = angle / Mathf.Max(maxSteerAngle, 1f);
         }
@@ -495,7 +489,7 @@ public class DrivingController : MonoBehaviour
     {
         if (steeringWheel == null || steeringWheel.IsGrabbed)
         {
-            manualActive = false;
+            StopManualSteering();
             return;
         }
 
@@ -504,7 +498,7 @@ public class DrivingController : MonoBehaviour
 
         if (!leftGrip && !rightGrip)
         {
-            manualActive = false;
+            StopManualSteering();
             return;
         }
 
@@ -529,10 +523,9 @@ public class DrivingController : MonoBehaviour
         if (!manualActive)
         {
             manualActive = true;
-            manualHasAngle = true;
-            manualStartRotation = wheelTransform.localRotation;
-            manualStartAngle = manualAngle;
+            manualAngle = steeringWheel.Angle;
             manualLastDirection = direction;
+            steeringWheel.ManualHeld = true;
             return;
         }
 
@@ -540,8 +533,22 @@ public class DrivingController : MonoBehaviour
         manualAngle += deltaAngle;
         manualLastDirection = direction;
 
-        wheelTransform.localRotation = manualStartRotation
-            * Quaternion.AngleAxis(manualAngle - manualStartAngle, Vector3.up);
+        steeringWheel.SetAngle(manualAngle);
+    }
+
+    private void StopManualSteering()
+    {
+        if (!manualActive)
+        {
+            return;
+        }
+
+        manualActive = false;
+
+        if (steeringWheel != null)
+        {
+            steeringWheel.ManualHeld = false;
+        }
     }
 
     private void LockPlayerLocomotion()

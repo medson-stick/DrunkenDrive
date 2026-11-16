@@ -4,24 +4,89 @@ using UnityEngine;
 
 public class SteeringWheelTransformer : MonoBehaviour, ITransformer
 {
+    [SerializeField]
+    [Tooltip("Degrees per second the wheel recenters when it is not being held.")]
+    private float returnSpeed = 180f;
+
     public float Angle { get; private set; }
     public bool IsGrabbed { get; private set; }
+    public bool ManualHeld { get; set; }
 
     private IGrabbable grabbable;
     private Transform referenceSpace;
     private Vector3 localAxis;
     private Quaternion initialLocalRotation;
+    private Quaternion restLocalRotation;
     private Vector3 lastGrabDirection;
     private Quaternion lastGrabRotation;
     private float grabStartAngle;
     private bool hasGrabDirection;
     private bool hasGrabRotation;
+    private bool restCaptured;
+
+    private void Awake()
+    {
+        CaptureRestRotation();
+    }
 
     public void Initialize(IGrabbable grabbable)
     {
         this.grabbable = grabbable;
         referenceSpace = transform.parent != null ? transform.parent : transform;
         localAxis = Vector3.up;
+        CaptureRestRotation();
+    }
+
+    private void Update()
+    {
+        if (IsGrabbed || ManualHeld || !restCaptured)
+        {
+            return;
+        }
+
+        if (Mathf.Abs(Angle) <= 0.01f)
+        {
+            if (Angle != 0f)
+            {
+                Angle = 0f;
+                ApplyRotation();
+            }
+
+            return;
+        }
+
+        Angle = Mathf.MoveTowards(Angle, 0f, returnSpeed * Time.deltaTime);
+        ApplyRotation();
+    }
+
+    private void CaptureRestRotation()
+    {
+        if (restCaptured)
+        {
+            return;
+        }
+
+        restLocalRotation = transform.localRotation;
+        restCaptured = true;
+    }
+
+    private void ApplyRotation()
+    {
+        transform.localRotation = restLocalRotation * Quaternion.AngleAxis(Angle, localAxis);
+    }
+
+    public void SetAngle(float angle)
+    {
+        CaptureRestRotation();
+        Angle = angle;
+        ApplyRotation();
+    }
+
+    public void Center()
+    {
+        CaptureRestRotation();
+        Angle = 0f;
+        ApplyRotation();
     }
 
     public void BeginTransform()
