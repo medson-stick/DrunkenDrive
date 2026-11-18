@@ -6,6 +6,7 @@ using UnityEngine.SceneManagement;
 public static class PartySceneBeerSetup
 {
     private const string PartySceneName = "PartyScene";
+    private const string AlcoholTag = "Alcohol";
 
     private static ulong preparedSceneHandle = ulong.MaxValue;
     private static GameObject partyLeaveTrigger;
@@ -65,7 +66,7 @@ public static class PartySceneBeerSetup
         effect.BottleCountChanged += HandleBottleCountChanged;
         HandleBottleCountChanged(effect.BottleCount);
 
-        BindBottles();
+        BindAlcohol();
     }
 
     private static void FindLeaveTrigger()
@@ -91,17 +92,29 @@ public static class PartySceneBeerSetup
         }
     }
 
-    private static void BindBottles()
+    private static void BindAlcohol()
     {
-        foreach (Grabbable grabbable in Object.FindObjectsByType<Grabbable>(FindObjectsInactive.Exclude))
+        foreach (GameObject tagged in GameObject.FindGameObjectsWithTag(AlcoholTag))
         {
-            GameObject root = grabbable.gameObject;
-            if (!root.name.Contains("Bottle", System.StringComparison.OrdinalIgnoreCase))
+            Grabbable grabbable = tagged.GetComponent<Grabbable>();
+
+            if (grabbable == null)
+            {
+                grabbable = tagged.GetComponentInParent<Grabbable>();
+            }
+
+            if (grabbable == null)
+            {
+                grabbable = tagged.GetComponentInChildren<Grabbable>(true);
+            }
+
+            if (grabbable == null)
             {
                 continue;
             }
 
-            if (root.GetComponent<BeerBottle>() != null)
+            GameObject root = grabbable.gameObject;
+            if (root.GetComponent<AlcoholConsumable>() != null)
             {
                 continue;
             }
@@ -109,8 +122,8 @@ public static class PartySceneBeerSetup
             GrabInteractable grabInteractable = root.GetComponentInChildren<GrabInteractable>(true);
             HandGrabInteractable handGrabInteractable = root.GetComponentInChildren<HandGrabInteractable>(true);
 
-            BeerBottle bottle = root.AddComponent<BeerBottle>();
-            bottle.Initialize(grabInteractable, handGrabInteractable);
+            AlcoholConsumable consumable = root.AddComponent<AlcoholConsumable>();
+            consumable.Initialize(grabInteractable, handGrabInteractable);
         }
     }
 }

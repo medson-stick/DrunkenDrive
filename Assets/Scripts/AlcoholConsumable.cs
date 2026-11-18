@@ -2,7 +2,7 @@ using Oculus.Interaction;
 using Oculus.Interaction.HandGrab;
 using UnityEngine;
 
-public class BeerBottle : MonoBehaviour
+public class AlcoholConsumable : MonoBehaviour
 {
     [SerializeField] private float consumeDistance = 0.35f;
 

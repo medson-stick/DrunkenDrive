@@ -34,6 +34,7 @@ TagManager:
   - Car
   - Crash
   - Furniture
+  - Alcohol
   layers:
   - Default
   - TransparentFX
