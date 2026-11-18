@@ -4659,7 +4659,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DrivingController
   forwardSpeed: 5
-  intoxicatedMaxSpeed: 12
+  intoxicatedMaxSpeed: 20
   intoxicatedRampDuration: 30
   maxSteerAngle: 80
   turnSpeed: 60

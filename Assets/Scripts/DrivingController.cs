@@ -62,6 +62,11 @@ public class DrivingController : MonoBehaviour
         }
     }
 
+    private void Start()
+    {
+        LockPlayerLocomotion();
+    }
+
     private void LateUpdate()
     {
         if (cameraRig == null || cameraRig.centerEyeAnchor == null || playerCapsule == null)
