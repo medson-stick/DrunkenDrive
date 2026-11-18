@@ -42,6 +42,7 @@ public class DrivingController : MonoBehaviour
     private CapsuleCollider playerCapsule;
     private Transform interactionRig;
     private BoxCollider carCollider;
+    private Material nightSkybox;
     private Vector3 manualLastDirection;
     private float manualAngle;
     private bool manualActive;
@@ -442,6 +443,60 @@ public class DrivingController : MonoBehaviour
         baseForwardSpeed = forwardSpeed;
         intoxicatedElapsed = 0f;
         intoxicated = true;
+        ApplyNightLighting();
+    }
+
+    private void ApplyNightLighting()
+    {
+        if (nightSkybox != null)
+        {
+            return;
+        }
+
+        RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
+        RenderSettings.ambientSkyColor = new Color(0.07f, 0.09f, 0.16f);
+        RenderSettings.ambientEquatorColor = new Color(0.03f, 0.04f, 0.07f);
+        RenderSettings.ambientGroundColor = new Color(0.01f, 0.012f, 0.02f);
+        RenderSettings.ambientIntensity = 1f;
+
+        RenderSettings.fog = true;
+        RenderSettings.fogMode = FogMode.ExponentialSquared;
+        RenderSettings.fogColor = new Color(0.01f, 0.015f, 0.035f);
+        RenderSettings.fogDensity = 0.006f;
+
+        if (RenderSettings.skybox != null)
+        {
+            nightSkybox = new Material(RenderSettings.skybox);
+            nightSkybox.SetFloat("_SunDisk", 0f);
+            nightSkybox.SetFloat("_SunSize", 0.02f);
+            nightSkybox.SetFloat("_AtmosphereThickness", 0.35f);
+            nightSkybox.SetColor("_SkyTint", new Color(0.02f, 0.025f, 0.06f));
+            nightSkybox.SetColor("_GroundColor", new Color(0.01f, 0.012f, 0.02f));
+            nightSkybox.SetFloat("_Exposure", 0.18f);
+            RenderSettings.skybox = nightSkybox;
+        }
+
+        foreach (Light sceneLight in FindObjectsByType<Light>(FindObjectsInactive.Include))
+        {
+            if (sceneLight.type != LightType.Directional)
+            {
+                continue;
+            }
+
+            sceneLight.color = new Color(0.55f, 0.65f, 1f);
+            sceneLight.intensity = 0.3f;
+            sceneLight.transform.rotation = Quaternion.Euler(30f, -150f, 0f);
+        }
+
+        DynamicGI.UpdateEnvironment();
+    }
+
+    private void OnDestroy()
+    {
+        if (nightSkybox != null)
+        {
+            Destroy(nightSkybox);
+        }
     }
 
     public void TriggerCrash()

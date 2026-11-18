@@ -44,6 +44,7 @@ public class BeerDrunkEffect : MonoBehaviour
     [SerializeField] private float drunkAudioCutoff = 900f;
     [SerializeField] private float audioWobbleSpeed = 0.8f;
     [SerializeField] private float audioWobbleCutoff = 500f;
+    [SerializeField] private float maxDimming = 0.25f;
 
     private int bottleCount;
     private float intensity;
@@ -235,7 +236,9 @@ public class BeerDrunkEffect : MonoBehaviour
             {
                 colorAdjustments.saturation.Override(Mathf.Lerp(0f, -40f, intensity));
                 colorAdjustments.postExposure.Override(
-                    Mathf.Lerp(0f, -0.2f, intensity) + wobble * 0.05f * intensity);
+                    Mathf.Lerp(0f, -0.2f, intensity)
+                    + wobble * 0.05f * intensity
+                    + Mathf.Lerp(0f, -maxDimming, intensity));
             }
         }
     }
