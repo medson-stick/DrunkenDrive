@@ -22,6 +22,10 @@ public class DrivingController : MonoBehaviour
     [Tooltip("Seconds after a PartyScene return before the car reaches its intoxicated top speed.")]
     private float intoxicatedRampDuration = 90f;
 
+    [SerializeField]
+    [Tooltip("Turn-speed multiplier reached at full intoxication.")]
+    private float intoxicatedTurnSensitivity = 1.6f;
+
     [SerializeField] private float maxSteerAngle = 90f;
     [SerializeField] private float turnSpeed = 60f;
     [SerializeField] private float steerSign = 1f;
@@ -288,17 +292,19 @@ public class DrivingController : MonoBehaviour
             return;
         }
 
+        float intoxicationRamp = 0f;
+
         if (intoxicated)
         {
             intoxicatedElapsed += Time.deltaTime;
-            float ramp = intoxicatedRampDuration > 0.01f
+            intoxicationRamp = intoxicatedRampDuration > 0.01f
                 ? Mathf.Clamp01(intoxicatedElapsed / intoxicatedRampDuration)
                 : 1f;
 
             forwardSpeed = Mathf.Lerp(
                 baseForwardSpeed,
                 Mathf.Max(baseForwardSpeed, intoxicatedMaxSpeed),
-                ramp);
+                intoxicationRamp);
         }
 
         UpdateManualSteering();
@@ -312,7 +318,12 @@ public class DrivingController : MonoBehaviour
             steer = angle / Mathf.Max(maxSteerAngle, 1f);
         }
 
-        float yawDelta = steer * steerSign * turnSpeed * Time.deltaTime;
+        float turnSensitivity = Mathf.Lerp(
+            1f,
+            Mathf.Max(1f, intoxicatedTurnSensitivity),
+            intoxicationRamp);
+
+        float yawDelta = steer * steerSign * turnSpeed * turnSensitivity * Time.deltaTime;
         Vector3 forwardDelta = transform.forward * (forwardSpeed * Time.deltaTime);
         MoveCar(yawDelta, forwardDelta);
     }
