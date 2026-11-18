@@ -41,6 +41,7 @@ public class DrivingController : MonoBehaviour
     private Vector3 manualLastDirection;
     private float manualAngle;
     private bool manualActive;
+    private OVRInput.Controller manualController;
 
     private void Awake()
     {
@@ -532,15 +533,39 @@ public class DrivingController : MonoBehaviour
         }
 
         bool leftGrip = OVRInput.Get(OVRInput.Button.PrimaryHandTrigger, OVRInput.Controller.LTouch);
-        bool rightGrip = OVRInput.Get(OVRInput.Button.SecondaryHandTrigger, OVRInput.Controller.RTouch);
+        bool rightGrip = OVRInput.Get(OVRInput.Button.PrimaryHandTrigger, OVRInput.Controller.RTouch);
 
-        if (!leftGrip && !rightGrip)
+        if (manualActive)
         {
-            StopManualSteering();
+            bool activeGrip = manualController == OVRInput.Controller.LTouch ? leftGrip : rightGrip;
+            if (activeGrip)
+            {
+                UpdateManualSteeringFromController(manualController);
+                return;
+            }
+
+            manualActive = false;
+            steeringWheel.ManualHeld = false;
+        }
+
+        if (leftGrip)
+        {
+            manualController = OVRInput.Controller.LTouch;
+        }
+        else if (rightGrip)
+        {
+            manualController = OVRInput.Controller.RTouch;
+        }
+        else
+        {
             return;
         }
 
-        OVRInput.Controller controller = leftGrip ? OVRInput.Controller.LTouch : OVRInput.Controller.RTouch;
+        UpdateManualSteeringFromController(manualController);
+    }
+
+    private void UpdateManualSteeringFromController(OVRInput.Controller controller)
+    {
         Transform trackingSpace = cameraRig != null ? cameraRig.trackingSpace : transform;
 
         Vector3 controllerPosition = trackingSpace.TransformPoint(
