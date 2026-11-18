@@ -4661,6 +4661,7 @@ MonoBehaviour:
   forwardSpeed: 5
   intoxicatedMaxSpeed: 20
   intoxicatedRampDuration: 30
+  intoxicatedTurnSensitivity: 3
   maxSteerAngle: 80
   turnSpeed: 60
   steerSign: 1
