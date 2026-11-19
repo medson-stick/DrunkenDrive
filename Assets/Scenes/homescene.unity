@@ -3282,6 +3282,10 @@ PrefabInstance:
       propertyPath: m_TagString
       value: Furniture
       objectReference: {fileID: 0}
+    - target: {fileID: 437969887702868494, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.1496
+      objectReference: {fileID: 0}
     - target: {fileID: 496459510050454725, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
       propertyPath: m_TagString
       value: Furniture
@@ -3309,6 +3313,10 @@ PrefabInstance:
     - target: {fileID: 1751215629561144803, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
       propertyPath: m_TagString
       value: Furniture
+      objectReference: {fileID: 0}
+    - target: {fileID: 1865648392497429727, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
+      propertyPath: m_Convex
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 1978174503661032339, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
       propertyPath: m_TagString
@@ -3469,6 +3477,26 @@ PrefabInstance:
     - target: {fileID: 6011876201680727717, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
       propertyPath: m_TagString
       value: Furniture
+      objectReference: {fileID: 0}
+    - target: {fileID: 6235673051554542138, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.411731
+      objectReference: {fileID: 0}
+    - target: {fileID: 6235673051554542138, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1.4428456
+      objectReference: {fileID: 0}
+    - target: {fileID: 6235673051554542138, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1.8217472
+      objectReference: {fileID: 0}
+    - target: {fileID: 6235673051554542138, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.1491
+      objectReference: {fileID: 0}
+    - target: {fileID: 6235673051554542138, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -1.4326
       objectReference: {fileID: 0}
     - target: {fileID: 6295085891617683311, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
       propertyPath: m_TagString
