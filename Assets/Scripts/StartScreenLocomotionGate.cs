@@ -303,6 +303,12 @@ public class StartScreenLocomotionGate : MonoBehaviour
         }
 
         RefreshMovementState(true);
+
+        PhoneStory story = UnityEngine.Object.FindAnyObjectByType<PhoneStory>(FindObjectsInactive.Include);
+        if (story != null)
+        {
+            story.BeginStory();
+        }
     }
 
     private void RefreshMovementState(bool force)

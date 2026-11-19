@@ -16,6 +16,8 @@ MonoBehaviour:
   startButtonClickVolume: 1
   sceneTransition: {fileID: 8300000, guid: d6604a2a5c8aed24b8101ffa147b42b9, type: 3}
   sceneTransitionVolume: 1
+  phoneBuzz: {fileID: 8300000, guid: 8e81e12f48bc4684c8dbf8f334bb995f, type: 3}
+  phoneBuzzVolume: 1
   playerMovement: {fileID: 8300000, guid: 048351709eb374f4aaddcdd185470f65, type: 3}
   playerMovementVolume: 0.582
   drinking: {fileID: 8300000, guid: 916f5d1447923b944ad2aa18f838bc05, type: 3}

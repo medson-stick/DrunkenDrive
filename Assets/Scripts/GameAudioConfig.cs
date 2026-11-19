@@ -12,6 +12,10 @@ public class GameAudioConfig : ScriptableObject
     public AudioClip sceneTransition;
     [Range(0f, 1f)] public float sceneTransitionVolume = 1f;
 
+    [Tooltip("Played when the story notification phone appears.")]
+    public AudioClip phoneBuzz;
+    [Range(0f, 1f)] public float phoneBuzzVolume = 1f;
+
     [Header("Player")]
     [Tooltip("Looped while the player is moving.")]
     public AudioClip playerMovement;

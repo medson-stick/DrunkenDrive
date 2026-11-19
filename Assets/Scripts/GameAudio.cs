@@ -274,6 +274,15 @@ public class GameAudio : MonoBehaviour
         }
     }
 
+    public static void PlayPhoneBuzz()
+    {
+        GameAudio audio = GetOrCreate();
+        if (audio.config != null)
+        {
+            audio.PlayOneShot(audio.config.phoneBuzz, audio.config.phoneBuzzVolume);
+        }
+    }
+
     public static void PlayCrash()
     {
         GameAudio audio = GetOrCreate();
