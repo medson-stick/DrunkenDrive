@@ -276,6 +276,8 @@ public class StartScreenLocomotionGate : MonoBehaviour
 
     private void UnlockLocomotion()
     {
+        GameAudio.PlayStartButton();
+
         if (uiInterface != null && !transform.IsChildOf(uiInterface))
         {
             uiInterface.gameObject.SetActive(false);

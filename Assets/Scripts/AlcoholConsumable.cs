@@ -36,6 +36,7 @@ public class AlcoholConsumable : MonoBehaviour
         {
             consumed = true;
             BeerDrunkEffect.BottleCollected();
+            GameAudio.PlayDrinking();
             Disappear();
         }
     }

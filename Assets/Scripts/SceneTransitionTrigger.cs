@@ -35,6 +35,7 @@ public class SceneTransitionTrigger : MonoBehaviour
         }
 
         triggered = true;
+        GameAudio.PlaySceneTransition();
         SceneFadeController.Instance.TransitionTo(sceneName);
     }
 

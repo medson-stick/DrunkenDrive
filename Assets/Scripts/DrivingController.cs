@@ -71,6 +71,7 @@ public class DrivingController : MonoBehaviour
     private void Start()
     {
         LockPlayerLocomotion();
+        GameAudio.SetCarAudio(intoxicated);
     }
 
     private void LateUpdate()
@@ -444,6 +445,7 @@ public class DrivingController : MonoBehaviour
         intoxicatedElapsed = 0f;
         intoxicated = true;
         ApplyNightLighting();
+        GameAudio.SetCarAudio(true);
     }
 
     private void ApplyNightLighting()
@@ -493,6 +495,8 @@ public class DrivingController : MonoBehaviour
 
     private void OnDestroy()
     {
+        GameAudio.StopCarAudio();
+
         if (nightSkybox != null)
         {
             Destroy(nightSkybox);
@@ -514,6 +518,8 @@ public class DrivingController : MonoBehaviour
 
         crashed = true;
         manualActive = false;
+        GameAudio.PlayCrash();
+        GameAudio.StopCarAudio();
 
         if (steeringWheel != null)
         {
