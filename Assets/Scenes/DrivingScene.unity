@@ -11226,7 +11226,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 300001, guid: b2c1d0e9f8a746352413f0e1d2c3b4a5, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 35
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 300003, guid: b2c1d0e9f8a746352413f0e1d2c3b4a5, type: 3}
       propertyPath: m_text
@@ -11243,7 +11243,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 300003, guid: b2c1d0e9f8a746352413f0e1d2c3b4a5, type: 3}
       propertyPath: m_textAlignment
-      value: 65535
+      value: 514
       objectReference: {fileID: 0}
     - target: {fileID: 300003, guid: b2c1d0e9f8a746352413f0e1d2c3b4a5, type: 3}
       propertyPath: m_verticalMapping
@@ -11259,7 +11259,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 300003, guid: b2c1d0e9f8a746352413f0e1d2c3b4a5, type: 3}
       propertyPath: m_VerticalAlignment
-      value: 256
+      value: 512
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
