@@ -243,6 +243,11 @@ public class DrivingController : MonoBehaviour
         {
             foreach (Transform candidate in root.GetComponentsInChildren<Transform>(true))
             {
+                if (candidate.GetComponentInParent<CrashScreen>(true) != null)
+                {
+                    continue;
+                }
+
                 string name = candidate.name.ToLowerInvariant();
 
                 if (name.Contains("crash")
@@ -256,6 +261,11 @@ public class DrivingController : MonoBehaviour
 
             foreach (Image image in root.GetComponentsInChildren<Image>(true))
             {
+                if (image.GetComponentInParent<CrashScreen>(true) != null)
+                {
+                    continue;
+                }
+
                 if (!image.isActiveAndEnabled || !IsGrey(image.color))
                 {
                     continue;
@@ -525,6 +535,11 @@ public class DrivingController : MonoBehaviour
         manualActive = false;
         GameAudio.PlayCrash();
         GameAudio.StopCarAudio();
+
+        if (CrashScreen.Instance != null)
+        {
+            CrashScreen.Instance.Show();
+        }
 
         if (steeringWheel != null)
         {
