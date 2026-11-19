@@ -58,7 +58,6 @@ public class BeerDrunkEffect : MonoBehaviour
     private LensDistortion lensDistortion;
     private Vignette vignette;
     private ColorAdjustments colorAdjustments;
-    private AudioLowPassFilter lowPassFilter;
 
     public static void BottleCollected()
     {
@@ -282,27 +281,11 @@ public class BeerDrunkEffect : MonoBehaviour
 
     private void ApplyAudio()
     {
-        if (lowPassFilter == null)
-        {
-            AudioListener listener = FindAnyObjectByType<AudioListener>(FindObjectsInactive.Include);
-            if (listener == null)
-            {
-                return;
-            }
-
-            lowPassFilter = listener.GetComponent<AudioLowPassFilter>();
-            if (lowPassFilter == null)
-            {
-                lowPassFilter = listener.gameObject.AddComponent<AudioLowPassFilter>();
-            }
-        }
-
         float wobble = (Mathf.PerlinNoise(Time.time * audioWobbleSpeed, 6.1f) - 0.5f) * 2f;
         float cutoff = Mathf.Lerp(clearAudioCutoff, drunkAudioCutoff, intensity)
             + wobble * audioWobbleCutoff * intensity;
 
-        lowPassFilter.cutoffFrequency = Mathf.Clamp(cutoff, 150f, 22000f);
-        lowPassFilter.lowpassResonanceQ = Mathf.Lerp(1f, 1.35f, intensity);
+        GameAudio.SetIntoxicationMuffle(cutoff, Mathf.Lerp(1f, 1.35f, intensity));
     }
 
     private void OnDestroy()
@@ -311,6 +294,8 @@ public class BeerDrunkEffect : MonoBehaviour
         {
             instance = null;
         }
+
+        GameAudio.SetIntoxicationMuffle(22000f, 1f);
 
         if (volume != null && volume.profile != null)
         {

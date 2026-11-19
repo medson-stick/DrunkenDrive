@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -21,6 +22,8 @@ public class GameAudio : MonoBehaviour
     private AudioSource musicSource;
     private AudioSource chatterSource;
     private AudioSource carSource;
+    private AudioSource crashSource;
+    private readonly List<AudioLowPassFilter> muffleFilters = new List<AudioLowPassFilter>();
     private Transform playerRoot;
     private Vector3 lastPlayerPosition;
     private float movementHold;
@@ -97,6 +100,12 @@ public class GameAudio : MonoBehaviour
         musicSource = CreateSource("Party Music", true);
         chatterSource = CreateSource("Party Chatter", true);
         carSource = CreateSource("Car", true);
+        crashSource = CreateSource("Crash", false, false);
+    }
+
+    private void Start()
+    {
+        HandleSceneLoaded(SceneManager.GetActiveScene(), LoadSceneMode.Single);
     }
 
     private void OnEnable()
@@ -114,7 +123,7 @@ public class GameAudio : MonoBehaviour
         UpdateMovementAudio();
     }
 
-    private static AudioSource CreateSource(string sourceName, bool loop = false)
+    private static AudioSource CreateSource(string sourceName, bool loop = false, bool muffle = true)
     {
         GameObject child = new GameObject(sourceName);
         child.transform.SetParent(instance.transform, false);
@@ -123,6 +132,15 @@ public class GameAudio : MonoBehaviour
         source.playOnAwake = false;
         source.loop = loop;
         source.spatialBlend = 0f;
+
+        if (muffle)
+        {
+            AudioLowPassFilter filter = child.AddComponent<AudioLowPassFilter>();
+            filter.cutoffFrequency = 22000f;
+            filter.lowpassResonanceQ = 1f;
+            instance.muffleFilters.Add(filter);
+        }
+
         return source;
     }
 
@@ -261,8 +279,18 @@ public class GameAudio : MonoBehaviour
         GameAudio audio = GetOrCreate();
         if (audio.config != null)
         {
-            audio.PlayOneShot(audio.config.crash, audio.config.crashVolume);
+            audio.PlayOneShot(audio.crashSource, audio.config.crash, audio.config.crashVolume);
         }
+    }
+
+    public static void SetIntoxicationMuffle(float cutoffFrequency, float resonanceQ)
+    {
+        if (instance == null)
+        {
+            return;
+        }
+
+        instance.ApplyMuffle(cutoffFrequency, resonanceQ);
     }
 
     public static void SetCarAudio(bool intoxicated)
@@ -290,13 +318,35 @@ public class GameAudio : MonoBehaviour
 
     private void PlayOneShot(AudioClip clip, float volume)
     {
-        if (clip == null || sfxSource == null)
+        PlayOneShot(sfxSource, clip, volume);
+    }
+
+    private void PlayOneShot(AudioSource source, AudioClip clip, float volume)
+    {
+        if (clip == null || source == null)
         {
             return;
         }
 
         float finalVolume = volume * (config != null ? config.masterVolume : 1f);
-        sfxSource.PlayOneShot(clip, Mathf.Clamp01(finalVolume));
+        source.PlayOneShot(clip, Mathf.Clamp01(finalVolume));
+    }
+
+    private void ApplyMuffle(float cutoffFrequency, float resonanceQ)
+    {
+        float cutoff = Mathf.Clamp(cutoffFrequency, 150f, 22000f);
+        float resonance = Mathf.Max(1f, resonanceQ);
+
+        foreach (AudioLowPassFilter filter in muffleFilters)
+        {
+            if (filter == null)
+            {
+                continue;
+            }
+
+            filter.cutoffFrequency = cutoff;
+            filter.lowpassResonanceQ = resonance;
+        }
     }
 
     private void PlayLoop(AudioSource source, AudioClip clip, float volume)
