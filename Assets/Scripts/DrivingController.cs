@@ -543,6 +543,7 @@ public class DrivingController : MonoBehaviour
         }
 
         DespawnCarModel();
+        HideNeighborhood();
 
         if (steeringWheel != null)
         {
@@ -558,6 +559,20 @@ public class DrivingController : MonoBehaviour
         }
 
         onCrash.Invoke();
+    }
+
+    private static void HideNeighborhood()
+    {
+        GameObject neighborhood = GameObject.Find("Neighborhood");
+        if (neighborhood == null)
+        {
+            return;
+        }
+
+        foreach (Transform child in neighborhood.transform)
+        {
+            child.gameObject.SetActive(false);
+        }
     }
 
     private void DespawnCarModel()
