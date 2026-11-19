@@ -64,6 +64,13 @@ public class GameAudio : MonoBehaviour
 
         config = Resources.Load<GameAudioConfig>(ConfigResourcePath);
 
+        if (config == null)
+        {
+            Debug.LogWarning(
+                "[GameAudio] GameAudioConfig was not found in a Resources folder; audio will be silent.",
+                this);
+        }
+
         sfxSource = CreateSource("SFX");
         movementSource = CreateSource("Movement", true);
         ambientSource = CreateSource("Ambient", true);
