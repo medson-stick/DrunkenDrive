@@ -3998,6 +3998,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SceneTransitionTrigger
   targetSceneName: PartyScene
+  playTransitionSound: 0
 --- !u!64 &755895206
 MeshCollider:
   m_ObjectHideFlags: 0

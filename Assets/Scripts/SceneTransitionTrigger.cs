@@ -6,6 +6,10 @@ public class SceneTransitionTrigger : MonoBehaviour
     [Tooltip("Name of the scene to load. The scene must be added to Build Settings.")]
     private string targetSceneName = "DrivingScene";
 
+    [SerializeField]
+    [Tooltip("Play the door/transition sound when this trigger fires.")]
+    private bool playTransitionSound = true;
+
     private static float suppressedUntil;
 
     private bool triggered;
@@ -35,7 +39,12 @@ public class SceneTransitionTrigger : MonoBehaviour
         }
 
         triggered = true;
-        GameAudio.PlaySceneTransition();
+
+        if (playTransitionSound)
+        {
+            GameAudio.PlaySceneTransition();
+        }
+
         SceneFadeController.Instance.TransitionTo(sceneName);
     }
 
