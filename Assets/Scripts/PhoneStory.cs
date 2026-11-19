@@ -13,8 +13,15 @@ public class PhoneStory : MonoBehaviour
     [SerializeField] private float slideDuration = 0.5f;
     [SerializeField] private float slideDistance = 900f;
 
+    [Header("Hand Placement")]
+    [Tooltip("Optional. Defaults to the OVRCameraRig right hand anchor.")]
+    [SerializeField] private Transform handAnchor;
+    [SerializeField] private float handHeight = 0.12f;
+    [SerializeField] private float canvasScale = 0.0002f;
+
     private Vector2 shownPosition;
     private SceneTransitionTrigger[] leaveTriggers;
+    private OVRCameraRig cameraRig;
     private bool started;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -61,7 +68,7 @@ public class PhoneStory : MonoBehaviour
 
     private void Awake()
     {
-        AttachToCamera();
+        cameraRig = FindAnyObjectByType<OVRCameraRig>(FindObjectsInactive.Include);
 
         if (phonePanel != null)
         {
@@ -72,6 +79,11 @@ public class PhoneStory : MonoBehaviour
 
         leaveTriggers = FindObjectsByType<SceneTransitionTrigger>(FindObjectsInactive.Include);
         SetLeaveTriggersActive(false);
+    }
+
+    private void LateUpdate()
+    {
+        FollowHand();
     }
 
     public void BeginStory()
@@ -129,18 +141,37 @@ public class PhoneStory : MonoBehaviour
         phonePanel.anchoredPosition = target;
     }
 
-    private void AttachToCamera()
+    private void FollowHand()
     {
-        OVRCameraRig rig = FindAnyObjectByType<OVRCameraRig>(FindObjectsInactive.Include);
-        if (rig == null || rig.centerEyeAnchor == null)
+        if (cameraRig == null)
+        {
+            cameraRig = FindAnyObjectByType<OVRCameraRig>(FindObjectsInactive.Include);
+            if (cameraRig == null)
+            {
+                return;
+            }
+        }
+
+        Transform hand = handAnchor != null ? handAnchor : cameraRig.rightHandAnchor;
+        if (hand == null)
         {
             return;
         }
 
-        transform.SetParent(rig.centerEyeAnchor, false);
-        transform.localRotation = Quaternion.identity;
-        transform.localPosition = new Vector3(0f, 0f, 1f);
-        transform.localScale = Vector3.one * 0.00035f;
+        transform.position = hand.position + Vector3.up * handHeight;
+        transform.localScale = Vector3.one * canvasScale;
+
+        Transform eye = cameraRig.centerEyeAnchor;
+        if (eye == null)
+        {
+            return;
+        }
+
+        Vector3 awayFromEye = transform.position - eye.position;
+        if (awayFromEye.sqrMagnitude > 0.0001f)
+        {
+            transform.rotation = Quaternion.LookRotation(awayFromEye, Vector3.up);
+        }
     }
 
     private void SetLeaveTriggersActive(bool active)
