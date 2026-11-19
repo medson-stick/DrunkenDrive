@@ -4659,7 +4659,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 56ce3ad44b7d450dbfeb3a228e2b15b2, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::DrivingController
-  forwardSpeed: 5
+  forwardSpeed: 9
   intoxicatedMaxSpeed: 20
   intoxicatedRampDuration: 30
   intoxicatedTurnSensitivity: 3
