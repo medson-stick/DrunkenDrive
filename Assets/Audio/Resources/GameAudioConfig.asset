@@ -20,7 +20,7 @@ MonoBehaviour:
   playerMovementVolume: 0.582
   drinking: {fileID: 8300000, guid: 916f5d1447923b944ad2aa18f838bc05, type: 3}
   drinkingVolume: 1
-  apartmentAmbient: {fileID: 8300000, guid: a94fb9e1bd432c9438e8061887401d20, type: 3}
+  apartmentAmbient: {fileID: 8300000, guid: 1fe36d49ed9485b4a89954a768c820a0, type: 3}
   apartmentAmbientVolume: 0.6
   partyMusic: {fileID: 8300000, guid: d393a5d63838cbb49806ed404b57b327, type: 3}
   partyMusicVolume: 0.055
