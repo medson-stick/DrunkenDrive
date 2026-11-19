@@ -154,7 +154,7 @@ public class StartScreenLocomotionGate : MonoBehaviour
         }
 
         Vector2 input = OVRInput.Get(OVRInput.Axis2D.PrimaryThumbstick, OVRInput.Controller.LTouch);
-        Vector2 turnInput = OVRInput.Get(OVRInput.Axis2D.SecondaryThumbstick, OVRInput.Controller.RTouch);
+        Vector2 turnInput = OVRInput.Get(OVRInput.Axis2D.PrimaryThumbstick, OVRInput.Controller.RTouch);
         Vector3 direction = Vector3.zero;
 
         if (input.sqrMagnitude >= 0.02f)

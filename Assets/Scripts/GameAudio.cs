@@ -152,7 +152,7 @@ public class GameAudio : MonoBehaviour
 
         if (scene.name == HomeSceneName)
         {
-            PlayLoop(ambientSource, config.apartmentAmbient, config.ambientVolume);
+            PlayLoop(ambientSource, config.apartmentAmbient, config.apartmentAmbientVolume);
         }
         else if (scene.name == PartySceneName)
         {
@@ -221,7 +221,7 @@ public class GameAudio : MonoBehaviour
 
         if (movementHold > 0f && config != null)
         {
-            PlayLoop(movementSource, config.playerMovement, config.playerVolume);
+            PlayLoop(movementSource, config.playerMovement, config.playerMovementVolume);
         }
         else
         {
@@ -234,7 +234,7 @@ public class GameAudio : MonoBehaviour
         GameAudio audio = GetOrCreate();
         if (audio.config != null)
         {
-            audio.PlayOneShot(audio.config.startButtonClick, audio.config.uiVolume);
+            audio.PlayOneShot(audio.config.startButtonClick, audio.config.startButtonClickVolume);
         }
     }
 
@@ -243,7 +243,7 @@ public class GameAudio : MonoBehaviour
         GameAudio audio = GetOrCreate();
         if (audio.config != null)
         {
-            audio.PlayOneShot(audio.config.sceneTransition, audio.config.uiVolume);
+            audio.PlayOneShot(audio.config.sceneTransition, audio.config.sceneTransitionVolume);
         }
     }
 
@@ -252,7 +252,7 @@ public class GameAudio : MonoBehaviour
         GameAudio audio = GetOrCreate();
         if (audio.config != null)
         {
-            audio.PlayOneShot(audio.config.drinking, audio.config.playerVolume);
+            audio.PlayOneShot(audio.config.drinking, audio.config.drinkingVolume);
         }
     }
 
@@ -274,7 +274,8 @@ public class GameAudio : MonoBehaviour
         }
 
         AudioClip clip = intoxicated ? audio.config.carDriveIntoxicated : audio.config.carDrive;
-        audio.PlayLoop(audio.carSource, clip, audio.config.carVolume);
+        float volume = intoxicated ? audio.config.carDriveIntoxicatedVolume : audio.config.carDriveVolume;
+        audio.PlayLoop(audio.carSource, clip, volume);
     }
 
     public static void StopCarAudio()

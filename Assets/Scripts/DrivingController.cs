@@ -403,7 +403,8 @@ public class DrivingController : MonoBehaviour
         {
             float impact = Vector3.Dot(direction, -nearestNormal);
 
-            if (nearestDistance > 0.01f
+            if (intoxicated
+                && nearestDistance > 0.01f
                 && impact > 0.25f
                 && Mathf.Abs(nearestNormal.y) < 0.7f
                 && HasTag(nearestCollider.transform, "Crash"))
