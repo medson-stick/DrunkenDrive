@@ -23,11 +23,12 @@ public class StartScreenLocomotionGate : MonoBehaviour
     private Transform uiInterface;
     private Canvas startCanvas;
     private Button startButton;
-    [SerializeField] private float turnSpeed = 90f;
-    [SerializeField] private float turnDeadzone = 0.15f;
+    [SerializeField] private float turnAngle = 45f;
+    [SerializeField] private float turnDeadzone = 0.8f;
 
     private float verticalVelocity;
     private bool canMove;
+    private bool turnReady = true;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics()
@@ -189,13 +190,14 @@ public class StartScreenLocomotionGate : MonoBehaviour
             return;
         }
 
-        float turnAmount = Mathf.Abs(turnInput.x) > turnDeadzone
-            ? Mathf.Sign(turnInput.x) * Mathf.InverseLerp(turnDeadzone, 1f, Mathf.Abs(turnInput.x))
-            : 0f;
-
-        if (turnAmount != 0f)
+        if (Mathf.Abs(turnInput.x) <= turnDeadzone)
         {
-            playerRoot.Rotate(Vector3.up, turnAmount * turnSpeed * Time.deltaTime, Space.World);
+            turnReady = true;
+        }
+        else if (turnReady)
+        {
+            playerRoot.Rotate(Vector3.up, Mathf.Sign(turnInput.x) * turnAngle, Space.World);
+            turnReady = false;
         }
 
         Vector3 horizontalDelta = direction * (MoveSpeed * Time.deltaTime);
@@ -320,6 +322,7 @@ public class StartScreenLocomotionGate : MonoBehaviour
         if (!canMove)
         {
             verticalVelocity = 0f;
+            turnReady = true;
         }
 
         if (firstPersonLocomotor != null)
