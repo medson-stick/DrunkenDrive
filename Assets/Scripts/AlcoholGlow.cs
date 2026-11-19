@@ -10,8 +10,11 @@ public class AlcoholGlow : MonoBehaviour
 
     [SerializeField] private Color glowColor = new Color(1f, 0.8f, 0.25f, 1f);
     [SerializeField] private float glowIntensity = 0.35f;
+    [Tooltip("Radians per second for the glow pulse.")]
+    [SerializeField] private float pulseSpeed = 2f;
 
     private readonly List<Material> materials = new List<Material>();
+    private float pulsePhase;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics()
@@ -56,6 +59,8 @@ public class AlcoholGlow : MonoBehaviour
 
     private void Awake()
     {
+        pulsePhase = Random.value * Mathf.PI * 2f;
+
         foreach (Renderer renderer in GetComponentsInChildren<Renderer>(true))
         {
             foreach (Material material in renderer.materials)
@@ -66,8 +71,33 @@ public class AlcoholGlow : MonoBehaviour
                 }
 
                 material.EnableKeyword(EmissionKeyword);
-                material.SetColor(EmissionColorProperty, glowColor * glowIntensity);
                 materials.Add(material);
+            }
+        }
+
+        SetEmission(0f);
+    }
+
+    private void Update()
+    {
+        if (materials.Count == 0)
+        {
+            return;
+        }
+
+        float pulse = Mathf.Sin(Time.time * pulseSpeed + pulsePhase) * 0.5f + 0.5f;
+        SetEmission(glowIntensity * pulse);
+    }
+
+    private void SetEmission(float intensity)
+    {
+        Color emission = glowColor * intensity;
+
+        foreach (Material material in materials)
+        {
+            if (material != null)
+            {
+                material.SetColor(EmissionColorProperty, emission);
             }
         }
     }
