@@ -17,15 +17,15 @@ MonoBehaviour:
   sceneTransition: {fileID: 8300000, guid: d6604a2a5c8aed24b8101ffa147b42b9, type: 3}
   sceneTransitionVolume: 1
   playerMovement: {fileID: 8300000, guid: 048351709eb374f4aaddcdd185470f65, type: 3}
-  playerMovementVolume: 0.734
+  playerMovementVolume: 0.582
   drinking: {fileID: 8300000, guid: 916f5d1447923b944ad2aa18f838bc05, type: 3}
-  drinkingVolume: 0.734
+  drinkingVolume: 0.844
   apartmentAmbient: {fileID: 0}
   apartmentAmbientVolume: 0.6
   partyMusic: {fileID: 8300000, guid: d393a5d63838cbb49806ed404b57b327, type: 3}
-  partyMusicVolume: 0.6
+  partyMusicVolume: 0.055
   partyChatter: {fileID: 8300000, guid: 3c583cd74e827ce419bc6a957c6ff60f, type: 3}
-  partyChatterVolume: 0.5
+  partyChatterVolume: 0.247
   carDrive: {fileID: 8300000, guid: e852f2272d8fa1745820149cda4eb5f3, type: 3}
   carDriveVolume: 0.8
   carDriveIntoxicated: {fileID: 0}
