@@ -3292,7 +3292,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 679801280464626265, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
       propertyPath: m_Convex
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 691269696203536002, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
       propertyPath: m_TagString
@@ -3682,6 +3682,10 @@ PrefabInstance:
       propertyPath: m_Convex
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 9123289619135634945, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.055670515
+      objectReference: {fileID: 0}
     - target: {fileID: 9188483520693263363, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
       propertyPath: m_Convex
       value: 0
@@ -3689,37 +3693,8 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 8491465899082433723, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 5215047942740855891}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
---- !u!1 &5215047942740855890 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 8491465899082433723, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
-  m_PrefabInstance: {fileID: 5215047942740855889}
-  m_PrefabAsset: {fileID: 0}
---- !u!65 &5215047942740855891
-BoxCollider:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5215047942740855890}
-  m_Material: {fileID: 0}
-  m_IncludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_ExcludeLayers:
-    serializedVersion: 2
-    m_Bits: 0
-  m_LayerOverridePriority: 0
-  m_IsTrigger: 0
-  m_ProvidesContacts: 0
-  m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 0.010000001, y: 0, z: 0.010000001}
-  m_Center: {x: -9.313226e-10, y: 0, z: 0}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

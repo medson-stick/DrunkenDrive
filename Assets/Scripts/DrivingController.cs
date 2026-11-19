@@ -7,6 +7,7 @@ using Oculus.Interaction.Locomotion;
 using Oculus.Interaction.Surfaces;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 [DefaultExecutionOrder(10000)]
@@ -238,28 +239,31 @@ public class DrivingController : MonoBehaviour
 
     private void HideCrashPanelsAtStart()
     {
-        foreach (Transform candidate in FindObjectsByType<Transform>(FindObjectsInactive.Include))
+        foreach (GameObject root in SceneManager.GetActiveScene().GetRootGameObjects())
         {
-            string name = candidate.name.ToLowerInvariant();
-
-            if (name.Contains("crash")
-                || name.Contains("game over")
-                || name.Contains("gameover")
-                || name.Contains("wreck"))
+            foreach (Transform candidate in root.GetComponentsInChildren<Transform>(true))
             {
-                HidePanel(candidate.gameObject);
-            }
-        }
+                string name = candidate.name.ToLowerInvariant();
 
-        foreach (Image image in FindObjectsByType<Image>(FindObjectsInactive.Include))
-        {
-            if (!image.isActiveAndEnabled || !IsGrey(image.color))
-            {
-                continue;
+                if (name.Contains("crash")
+                    || name.Contains("game over")
+                    || name.Contains("gameover")
+                    || name.Contains("wreck"))
+                {
+                    HidePanel(candidate.gameObject);
+                }
             }
 
-            Canvas canvas = image.GetComponentInParent<Canvas>();
-            HidePanel(canvas != null ? canvas.gameObject : image.gameObject);
+            foreach (Image image in root.GetComponentsInChildren<Image>(true))
+            {
+                if (!image.isActiveAndEnabled || !IsGrey(image.color))
+                {
+                    continue;
+                }
+
+                Canvas canvas = image.GetComponentInParent<Canvas>();
+                HidePanel(canvas != null ? canvas.gameObject : image.gameObject);
+            }
         }
     }
 

@@ -100,7 +100,7 @@ public class GameAudio : MonoBehaviour
         musicSource = CreateSource("Party Music", true);
         chatterSource = CreateSource("Party Chatter", true);
         carSource = CreateSource("Car", true);
-        crashSource = CreateSource("Crash", false, false);
+        crashSource = CreateSource("Impact", false, false);
     }
 
     private void Start()
