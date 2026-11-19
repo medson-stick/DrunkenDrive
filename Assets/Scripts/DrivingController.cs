@@ -248,6 +248,11 @@ public class DrivingController : MonoBehaviour
                     continue;
                 }
 
+                if (candidate.GetComponentInParent<Canvas>(true) == null)
+                {
+                    continue;
+                }
+
                 string name = candidate.name.ToLowerInvariant();
 
                 if (name.Contains("crash")
@@ -548,14 +553,27 @@ public class DrivingController : MonoBehaviour
         }
 
         crashed = true;
-        manualActive = false;
+        forwardSpeed = 0f;
+        StopManualSteering();
         BeerDrunkEffect.Instance.DisableBlur();
         GameAudio.PlayCrash();
         GameAudio.StopCarAudio();
 
-        if (CrashScreen.Instance != null)
+        CrashScreen crashScreen = CrashScreen.Instance;
+        if (crashScreen == null)
         {
-            CrashScreen.Instance.Show();
+            crashScreen = UnityEngine.Object.FindAnyObjectByType<CrashScreen>(
+                FindObjectsInactive.Include);
+        }
+
+        if (crashScreen != null)
+        {
+            if (!crashScreen.gameObject.activeSelf)
+            {
+                crashScreen.gameObject.SetActive(true);
+            }
+
+            crashScreen.Show();
         }
 
         DespawnCarModel();
