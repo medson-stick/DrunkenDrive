@@ -13,6 +13,10 @@ public class PhoneStory : MonoBehaviour
     [SerializeField] private float slideDuration = 0.5f;
     [SerializeField] private float slideDistance = 900f;
 
+    [Header("Triggering")]
+    [SerializeField] private bool autoStart;
+    [SerializeField] private bool manageLeaveTriggers = true;
+
     [Header("Hand Placement")]
     [Tooltip("Optional. Defaults to the OVRCameraRig right hand anchor.")]
     [SerializeField] private Transform handAnchor;
@@ -77,8 +81,21 @@ public class PhoneStory : MonoBehaviour
             phonePanel.gameObject.SetActive(false);
         }
 
-        leaveTriggers = FindObjectsByType<SceneTransitionTrigger>(FindObjectsInactive.Include);
-        SetLeaveTriggersActive(false);
+        if (manageLeaveTriggers)
+        {
+            leaveTriggers = FindObjectsByType<SceneTransitionTrigger>(FindObjectsInactive.Include);
+            SetLeaveTriggersActive(false);
+        }
+
+        FollowHand();
+    }
+
+    private void Start()
+    {
+        if (autoStart)
+        {
+            BeginStory();
+        }
     }
 
     private void LateUpdate()

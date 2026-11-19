@@ -8564,6 +8564,35 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 876760604}
   m_SourcePrefab: {fileID: 100100000, guid: 5e44b12b2ee84044ba8a6d8f3c0e9af4, type: 3}
+--- !u!1001 &7100000000000000000
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 100004, guid: f0e1d2c3b4a5968778695a4b3c2d1e0f, type: 3}
+      propertyPath: initialDelay
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 100004, guid: f0e1d2c3b4a5968778695a4b3c2d1e0f, type: 3}
+      propertyPath: autoStart
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 100004, guid: f0e1d2c3b4a5968778695a4b3c2d1e0f, type: 3}
+      propertyPath: manageLeaveTriggers
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 300003, guid: f0e1d2c3b4a5968778695a4b3c2d1e0f, type: 3}
+      propertyPath: m_text
+      value: 'New message - grab a drink and meet me by the speakers.'
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: f0e1d2c3b4a5968778695a4b3c2d1e0f, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -8574,3 +8603,4 @@ SceneRoots:
   - {fileID: 2060627023}
   - {fileID: 136589812}
   - {fileID: 1925063885}
+  - {fileID: 7100000000000000000}

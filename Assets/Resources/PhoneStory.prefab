@@ -103,6 +103,11 @@ MonoBehaviour:
   visibleDuration: 10
   slideDuration: 0.5
   slideDistance: 900
+  autoStart: 0
+  manageLeaveTriggers: 1
+  handAnchor: {fileID: 0}
+  handHeight: 0.12
+  canvasScale: 0.0002
 --- !u!1 &200000
 GameObject:
   m_ObjectHideFlags: 0
