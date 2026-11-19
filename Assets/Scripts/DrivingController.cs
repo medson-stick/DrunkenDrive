@@ -541,6 +541,8 @@ public class DrivingController : MonoBehaviour
             CrashScreen.Instance.Show();
         }
 
+        DespawnCarModel();
+
         if (steeringWheel != null)
         {
             steeringWheel.enabled = false;
@@ -555,6 +557,19 @@ public class DrivingController : MonoBehaviour
         }
 
         onCrash.Invoke();
+    }
+
+    private void DespawnCarModel()
+    {
+        foreach (Renderer carRenderer in GetComponentsInChildren<Renderer>(true))
+        {
+            if (cameraRig != null && carRenderer.transform.IsChildOf(cameraRig.transform))
+            {
+                continue;
+            }
+
+            carRenderer.enabled = false;
+        }
     }
 
     private static bool HasTag(Transform target, string tag)
