@@ -384,12 +384,10 @@ public class DrivingController : MonoBehaviour
             castRotation,
             distance + skin,
             ~0,
-            QueryTriggerInteraction.Ignore);
+            QueryTriggerInteraction.Collide);
 
         float allowedDistance = distance;
-        float nearestDistance = float.MaxValue;
-        Collider nearestCollider = null;
-        Vector3 nearestNormal = Vector3.zero;
+        Collider crashCollider = null;
 
         foreach (RaycastHit hit in hits)
         {
@@ -398,38 +396,56 @@ public class DrivingController : MonoBehaviour
                 continue;
             }
 
-            if (hit.distance < nearestDistance)
-            {
-                nearestDistance = hit.distance;
-                nearestCollider = hit.collider;
-                nearestNormal = hit.normal;
-            }
-
-            if (hit.distance < allowedDistance)
+            if (!hit.collider.isTrigger && hit.distance < allowedDistance)
             {
                 allowedDistance = Mathf.Max(0f, hit.distance - skin);
+            }
+
+            if (crashCollider == null && intoxicated && HasTag(hit.collider.transform, "Crash"))
+            {
+                crashCollider = hit.collider;
             }
         }
 
         transform.position += direction * allowedDistance;
 
-        if (nearestCollider != null)
+        if (crashCollider == null && intoxicated)
         {
-            float impact = Vector3.Dot(direction, -nearestNormal);
+            crashCollider = FindCrashOverlap(castCenter + direction * allowedDistance, castRotation);
+        }
 
-            if (intoxicated
-                && nearestDistance > 0.01f
-                && impact > 0.25f
-                && Mathf.Abs(nearestNormal.y) < 0.7f
-                && HasTag(nearestCollider.transform, "Crash"))
+        if (crashCollider != null)
+        {
+            Debug.LogWarning(
+                $"[Crash] Car hit '{crashCollider.name}' under '{crashCollider.transform.root.name}'.",
+                crashCollider);
+            TriggerCrash();
+        }
+    }
+
+    private Collider FindCrashOverlap(Vector3 center, Quaternion rotation)
+    {
+        Collider[] overlaps = Physics.OverlapBox(
+            center,
+            GetCarHalfExtents(),
+            rotation,
+            ~0,
+            QueryTriggerInteraction.Collide);
+
+        foreach (Collider overlap in overlaps)
+        {
+            if (IsIgnoredCollider(overlap))
             {
-                Debug.LogWarning(
-                    $"[Crash] Car hit '{nearestCollider.name}' under '{nearestCollider.transform.root.name}', " +
-                    $"distance={nearestDistance:F2}, normal={nearestNormal}, impact={impact:F2}.",
-                    nearestCollider);
-                TriggerCrash();
+                continue;
+            }
+
+            if (HasTag(overlap.transform, "Crash"))
+            {
+                return overlap;
             }
         }
+
+        return null;
     }
 
     private bool OverlapsObstacle(Vector3 center, Vector3 halfExtents, Quaternion rotation)
