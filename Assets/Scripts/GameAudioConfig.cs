@@ -50,4 +50,17 @@ public class GameAudioConfig : ScriptableObject
 
     [Header("Master")]
     [Range(0f, 1f)] public float masterVolume = 1f;
+
+    [Header("Intoxicated Audio")]
+    [Tooltip("Low-pass cutoff when sober. Leave near 22000.")]
+    [Range(150f, 22000f)] public float clearAudioCutoff = 22000f;
+
+    [Tooltip("Low-pass cutoff at full intoxication. Lower = more muffled.")]
+    [Range(150f, 22000f)] public float drunkAudioCutoff = 900f;
+
+    [Tooltip("How much the cutoff wobbles while intoxicated.")]
+    [Range(0f, 5000f)] public float audioWobbleCutoff = 500f;
+
+    [Tooltip("Speed of the cutoff wobble.")]
+    [Range(0f, 5f)] public float audioWobbleSpeed = 0.8f;
 }

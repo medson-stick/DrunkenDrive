@@ -20,16 +20,20 @@ MonoBehaviour:
   playerMovementVolume: 0.582
   drinking: {fileID: 8300000, guid: 916f5d1447923b944ad2aa18f838bc05, type: 3}
   drinkingVolume: 1
-  apartmentAmbient: {fileID: 0}
+  apartmentAmbient: {fileID: 8300000, guid: a94fb9e1bd432c9438e8061887401d20, type: 3}
   apartmentAmbientVolume: 0.6
   partyMusic: {fileID: 8300000, guid: d393a5d63838cbb49806ed404b57b327, type: 3}
   partyMusicVolume: 0.055
   partyChatter: {fileID: 8300000, guid: 3c583cd74e827ce419bc6a957c6ff60f, type: 3}
-  partyChatterVolume: 0.129
-  carDrive: {fileID: 8300000, guid: e852f2272d8fa1745820149cda4eb5f3, type: 3}
+  partyChatterVolume: 0.119
+  carDrive: {fileID: 8300000, guid: c34578018b87996499db8b8844386755, type: 3}
   carDriveVolume: 0.8
-  carDriveIntoxicated: {fileID: 0}
+  carDriveIntoxicated: {fileID: 8300000, guid: 88c11f285acb9924c9b1d9813a47c2f8, type: 3}
   carDriveIntoxicatedVolume: 0.8
-  crash: {fileID: 0}
+  crash: {fileID: 8300000, guid: 6ae6945e35865c345ada6f247001b665, type: 3}
   crashVolume: 1
   masterVolume: 1
+  clearAudioCutoff: 22000
+  drunkAudioCutoff: 900
+  audioWobbleCutoff: 500
+  audioWobbleSpeed: 0.8

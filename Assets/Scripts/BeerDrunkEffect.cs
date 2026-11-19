@@ -86,6 +86,16 @@ public class BeerDrunkEffect : MonoBehaviour
         }
 
         instance = this;
+
+        GameAudioConfig audioConfig = Resources.Load<GameAudioConfig>("GameAudioConfig");
+        if (audioConfig != null)
+        {
+            clearAudioCutoff = audioConfig.clearAudioCutoff;
+            drunkAudioCutoff = audioConfig.drunkAudioCutoff;
+            audioWobbleCutoff = audioConfig.audioWobbleCutoff;
+            audioWobbleSpeed = audioConfig.audioWobbleSpeed;
+        }
+
         BuildVolume();
         AcquireCamera();
     }
