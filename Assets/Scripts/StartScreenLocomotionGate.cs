@@ -23,6 +23,9 @@ public class StartScreenLocomotionGate : MonoBehaviour
     private Transform uiInterface;
     private Canvas startCanvas;
     private Button startButton;
+    [SerializeField] private float turnSpeed = 90f;
+    [SerializeField] private float turnDeadzone = 0.15f;
+
     private float verticalVelocity;
     private bool canMove;
 
@@ -151,6 +154,7 @@ public class StartScreenLocomotionGate : MonoBehaviour
         }
 
         Vector2 input = OVRInput.Get(OVRInput.Axis2D.PrimaryThumbstick, OVRInput.Controller.LTouch);
+        Vector2 turnInput = OVRInput.Get(OVRInput.Axis2D.SecondaryThumbstick, OVRInput.Controller.RTouch);
         Vector3 direction = Vector3.zero;
 
         if (input.sqrMagnitude >= 0.02f)
@@ -183,6 +187,15 @@ public class StartScreenLocomotionGate : MonoBehaviour
         if (playerRoot == null)
         {
             return;
+        }
+
+        float turnAmount = Mathf.Abs(turnInput.x) > turnDeadzone
+            ? Mathf.Sign(turnInput.x) * Mathf.InverseLerp(turnDeadzone, 1f, Mathf.Abs(turnInput.x))
+            : 0f;
+
+        if (turnAmount != 0f)
+        {
+            playerRoot.Rotate(Vector3.up, turnAmount * turnSpeed * Time.deltaTime, Space.World);
         }
 
         Vector3 horizontalDelta = direction * (MoveSpeed * Time.deltaTime);
