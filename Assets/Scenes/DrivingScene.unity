@@ -11243,15 +11243,15 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 300003, guid: b2c1d0e9f8a746352413f0e1d2c3b4a5, type: 3}
       propertyPath: m_fontSize
-      value: 35.5
+      value: 47.9
       objectReference: {fileID: 0}
     - target: {fileID: 300003, guid: b2c1d0e9f8a746352413f0e1d2c3b4a5, type: 3}
       propertyPath: m_margin.w
-      value: 67.57754
+      value: 91.647934
       objectReference: {fileID: 0}
     - target: {fileID: 300003, guid: b2c1d0e9f8a746352413f0e1d2c3b4a5, type: 3}
       propertyPath: m_fontSizeBase
-      value: 35.5
+      value: 47.9
       objectReference: {fileID: 0}
     - target: {fileID: 300003, guid: b2c1d0e9f8a746352413f0e1d2c3b4a5, type: 3}
       propertyPath: m_textAlignment
