@@ -4,6 +4,7 @@ using UnityEngine.SceneManagement;
 public class GameAudio : MonoBehaviour
 {
     private const string ConfigResourcePath = "GameAudioConfig";
+    private const string PrefabResourcePath = "GameAudio";
     private const string HomeSceneName = "homescene";
     private const string PartySceneName = "PartyScene";
     private const string DrivingSceneName = "DrivingScene";
@@ -12,7 +13,8 @@ public class GameAudio : MonoBehaviour
 
     private static GameAudio instance;
 
-    private GameAudioConfig config;
+    [SerializeField] private GameAudioConfig config;
+
     private AudioSource sfxSource;
     private AudioSource movementSource;
     private AudioSource ambientSource;
@@ -45,9 +47,24 @@ public class GameAudio : MonoBehaviour
             return instance;
         }
 
-        GameObject host = new GameObject("Game Audio");
-        instance = host.AddComponent<GameAudio>();
-        DontDestroyOnLoad(host);
+        GameObject prefab = Resources.Load<GameObject>(PrefabResourcePath);
+        if (prefab != null)
+        {
+            GameObject host = Instantiate(prefab);
+            instance = host.GetComponent<GameAudio>();
+
+            if (instance != null)
+            {
+                DontDestroyOnLoad(host);
+                return instance;
+            }
+
+            Destroy(host);
+        }
+
+        GameObject fallback = new GameObject("Game Audio");
+        instance = fallback.AddComponent<GameAudio>();
+        DontDestroyOnLoad(fallback);
         return instance;
     }
 
@@ -62,7 +79,10 @@ public class GameAudio : MonoBehaviour
         instance = this;
         DontDestroyOnLoad(gameObject);
 
-        config = Resources.Load<GameAudioConfig>(ConfigResourcePath);
+        if (config == null)
+        {
+            config = Resources.Load<GameAudioConfig>(ConfigResourcePath);
+        }
 
         if (config == null)
         {
