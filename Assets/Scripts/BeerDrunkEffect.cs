@@ -53,6 +53,7 @@ public class BeerDrunkEffect : MonoBehaviour
     private Transform centerEye;
     private Volume volume;
     private bool postProcessingEnabled;
+    private bool blurDisabled;
     private DepthOfField depthOfField;
     private ChromaticAberration chromaticAberration;
     private LensDistortion lensDistortion;
@@ -74,6 +75,16 @@ public class BeerDrunkEffect : MonoBehaviour
         bottleCount = Mathf.Clamp(count, 0, MaxBottles);
         DrunkProgress.SetBottles(bottleCount);
         BottleCountChanged?.Invoke(bottleCount);
+    }
+
+    public void DisableBlur()
+    {
+        blurDisabled = true;
+
+        if (depthOfField != null)
+        {
+            depthOfField.active = false;
+        }
     }
 
     private void Awake()
@@ -189,8 +200,9 @@ public class BeerDrunkEffect : MonoBehaviour
 
         if (depthOfField != null)
         {
-            depthOfField.active = on;
-            if (on)
+            bool depthOfFieldOn = on && !blurDisabled;
+            depthOfField.active = depthOfFieldOn;
+            if (depthOfFieldOn)
             {
                 depthOfField.mode.Override(DepthOfFieldMode.Gaussian);
                 depthOfField.gaussianStart.Override(0.15f);
