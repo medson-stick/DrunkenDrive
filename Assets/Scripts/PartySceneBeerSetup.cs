@@ -7,15 +7,18 @@ public static class PartySceneBeerSetup
 {
     private const string PartySceneName = "PartyScene";
     private const string AlcoholTag = "Alcohol";
+    private const string LastCallPhoneName = "Last Call Phone Story";
 
     private static ulong preparedSceneHandle = ulong.MaxValue;
     private static GameObject partyLeaveTrigger;
+    private static PhoneStory lastCallPhone;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics()
     {
         preparedSceneHandle = ulong.MaxValue;
         partyLeaveTrigger = null;
+        lastCallPhone = null;
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -61,6 +64,7 @@ public static class PartySceneBeerSetup
         }
 
         FindLeaveTrigger();
+        FindLastCallPhone();
 
         effect.BottleCountChanged -= HandleBottleCountChanged;
         effect.BottleCountChanged += HandleBottleCountChanged;
@@ -84,11 +88,32 @@ public static class PartySceneBeerSetup
         }
     }
 
+    private static void FindLastCallPhone()
+    {
+        lastCallPhone = null;
+
+        foreach (PhoneStory story in Object.FindObjectsByType<PhoneStory>(FindObjectsInactive.Include))
+        {
+            if (story.gameObject.name == LastCallPhoneName)
+            {
+                lastCallPhone = story;
+                return;
+            }
+        }
+    }
+
     private static void HandleBottleCountChanged(int count)
     {
+        bool allConsumed = count >= DrunkProgress.MaxBottles;
+
         if (partyLeaveTrigger != null)
         {
-            partyLeaveTrigger.SetActive(count >= DrunkProgress.MaxBottles);
+            partyLeaveTrigger.SetActive(allConsumed);
+        }
+
+        if (allConsumed && lastCallPhone != null)
+        {
+            lastCallPhone.BeginStory();
         }
     }
 

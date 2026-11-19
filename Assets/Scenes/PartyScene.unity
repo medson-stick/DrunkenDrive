@@ -8586,7 +8586,40 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 300003, guid: f0e1d2c3b4a5968778695a4b3c2d1e0f, type: 3}
       propertyPath: m_text
-      value: 'New message - grab a drink and meet me by the speakers.'
+      value: "I heard you made it! I'm out getting stuff, but I'll be back soon! Go ahead and grab some drinks and have fun! See you soon!"
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: f0e1d2c3b4a5968778695a4b3c2d1e0f, type: 3}
+--- !u!1001 &7100000000000000001
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 100000, guid: f0e1d2c3b4a5968778695a4b3c2d1e0f, type: 3}
+      propertyPath: m_Name
+      value: Last Call Phone Story
+      objectReference: {fileID: 0}
+    - target: {fileID: 100004, guid: f0e1d2c3b4a5968778695a4b3c2d1e0f, type: 3}
+      propertyPath: initialDelay
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 100004, guid: f0e1d2c3b4a5968778695a4b3c2d1e0f, type: 3}
+      propertyPath: autoStart
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 100004, guid: f0e1d2c3b4a5968778695a4b3c2d1e0f, type: 3}
+      propertyPath: manageLeaveTriggers
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 300003, guid: f0e1d2c3b4a5968778695a4b3c2d1e0f, type: 3}
+      propertyPath: m_text
+      value: "hey you don't look too good. You should head home."
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -8604,3 +8637,4 @@ SceneRoots:
   - {fileID: 136589812}
   - {fileID: 1925063885}
   - {fileID: 7100000000000000000}
+  - {fileID: 7100000000000000001}
