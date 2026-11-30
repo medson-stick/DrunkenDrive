@@ -35,6 +35,10 @@ public class DrivingController : MonoBehaviour
     private float steerSmoothing = 10f;
 
     [SerializeField] private float steerSign = 1f;
+
+    [SerializeField]
+    [Tooltip("Degrees per second the steering wheel recenters when released.")]
+    private float steeringWheelReturnSpeed = 240f;
     [SerializeField] private bool lockPlayerLocomotion = true;
 
     [Header("Impact Response")]
@@ -991,6 +995,8 @@ public class DrivingController : MonoBehaviour
         {
             steeringWheel = wheel.gameObject.AddComponent<SteeringWheelTransformer>();
         }
+
+        steeringWheel.ReturnSpeed = steeringWheelReturnSpeed;
 
         foreach (MonoBehaviour behaviour in wheel.GetComponents<MonoBehaviour>())
         {

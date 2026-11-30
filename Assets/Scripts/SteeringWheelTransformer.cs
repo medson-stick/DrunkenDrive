@@ -16,6 +16,12 @@ public class SteeringWheelTransformer : MonoBehaviour, ITransformer
     public bool IsGrabbed { get; private set; }
     public bool ManualHeld { get; set; }
 
+    public float ReturnSpeed
+    {
+        get => returnSpeed;
+        set => returnSpeed = Mathf.Max(0f, value);
+    }
+
     private IGrabbable grabbable;
     private Transform referenceSpace;
     private Vector3 localAxis;
