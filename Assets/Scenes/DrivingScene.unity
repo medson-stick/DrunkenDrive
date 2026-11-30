@@ -6092,6 +6092,7 @@ MonoBehaviour:
   steerSmoothing: 10
   steerSign: 1
   steeringWheelReturnSpeed: 360
+  intoxicatedSteeringWheelReturnSpeed: 120
   lockPlayerLocomotion: 1
   impactSlowScale: 0.25
   impactRecoveryDuration: 1.2
