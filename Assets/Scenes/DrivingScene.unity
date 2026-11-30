@@ -6088,7 +6088,7 @@ MonoBehaviour:
   intoxicatedRampDuration: 30
   intoxicatedTurnSensitivity: 3
   maxSteerAngle: 80
-  turnSpeed: 60
+  turnSpeed: 45
   steerSign: 1
   lockPlayerLocomotion: 1
   impactSlowScale: 0.25

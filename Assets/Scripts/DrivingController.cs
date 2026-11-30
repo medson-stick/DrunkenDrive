@@ -29,6 +29,11 @@ public class DrivingController : MonoBehaviour
 
     [SerializeField] private float maxSteerAngle = 90f;
     [SerializeField] private float turnSpeed = 60f;
+
+    [SerializeField]
+    [Tooltip("How quickly the car's steering eases toward the wheel angle. Lower is heavier.")]
+    private float steerSmoothing = 10f;
+
     [SerializeField] private float steerSign = 1f;
     [SerializeField] private bool lockPlayerLocomotion = true;
 
@@ -58,6 +63,7 @@ public class DrivingController : MonoBehaviour
 
     private bool crashed;
     private bool wasBlocked;
+    private float smoothedSteer;
     private float impactRecoveryTimer;
     private float impactBounceTimer;
     private float impactCooldownTimer;
@@ -360,21 +366,26 @@ public class DrivingController : MonoBehaviour
 
         UpdateManualSteering();
 
-        float steer = 0f;
+        float targetSteer = 0f;
 
         if (steeringWheel != null)
         {
             float angle = steeringWheel.Angle;
             angle = Mathf.Clamp(angle, -maxSteerAngle, maxSteerAngle);
-            steer = angle / Mathf.Max(maxSteerAngle, 1f);
+            targetSteer = angle / Mathf.Max(maxSteerAngle, 1f);
         }
+
+        float steerBlend = steerSmoothing > 0.0001f
+            ? 1f - Mathf.Exp(-steerSmoothing * Time.deltaTime)
+            : 1f;
+        smoothedSteer = Mathf.Lerp(smoothedSteer, targetSteer, steerBlend);
 
         float turnSensitivity = Mathf.Lerp(
             1f,
             Mathf.Max(1f, intoxicatedTurnSensitivity),
             intoxicationRamp);
 
-        float yawDelta = steer * steerSign * turnSpeed * turnSensitivity * Time.deltaTime;
+        float yawDelta = smoothedSteer * steerSign * turnSpeed * turnSensitivity * Time.deltaTime;
         float speedFactor = GetImpactSpeedFactor();
         Vector3 forwardDelta = transform.forward * (forwardSpeed * speedFactor * Time.deltaTime);
         MoveCar(yawDelta, forwardDelta);

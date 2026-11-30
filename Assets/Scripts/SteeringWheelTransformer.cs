@@ -6,7 +6,11 @@ public class SteeringWheelTransformer : MonoBehaviour, ITransformer
 {
     [SerializeField]
     [Tooltip("Degrees per second the wheel recenters when it is not being held.")]
-    private float returnSpeed = 180f;
+    private float returnSpeed = 90f;
+
+    [SerializeField]
+    [Tooltip("Maximum degrees per second the wheel can rotate while being steered.")]
+    private float maxTurnSpeed = 240f;
 
     public float Angle { get; private set; }
     public bool IsGrabbed { get; private set; }
@@ -15,11 +19,10 @@ public class SteeringWheelTransformer : MonoBehaviour, ITransformer
     private IGrabbable grabbable;
     private Transform referenceSpace;
     private Vector3 localAxis;
-    private Quaternion initialLocalRotation;
     private Quaternion restLocalRotation;
     private Vector3 lastGrabDirection;
     private Quaternion lastGrabRotation;
-    private float grabStartAngle;
+    private float targetAngle;
     private bool hasGrabDirection;
     private bool hasGrabRotation;
     private bool restCaptured;
@@ -39,23 +42,26 @@ public class SteeringWheelTransformer : MonoBehaviour, ITransformer
 
     private void Update()
     {
-        if (IsGrabbed || ManualHeld || !restCaptured)
+        if (!restCaptured)
         {
             return;
         }
 
-        if (Mathf.Abs(Angle) <= 0.01f)
+        bool returning = !IsGrabbed && !ManualHeld;
+        if (returning)
         {
-            if (Angle != 0f)
-            {
-                Angle = 0f;
-                ApplyRotation();
-            }
-
-            return;
+            targetAngle = 0f;
         }
 
-        Angle = Mathf.MoveTowards(Angle, 0f, returnSpeed * Time.deltaTime);
+        float rate = returning ? returnSpeed : maxTurnSpeed;
+        Angle = Mathf.MoveTowards(Angle, targetAngle, rate * Time.deltaTime);
+
+        if (returning && Mathf.Abs(Angle) <= 0.01f)
+        {
+            Angle = 0f;
+            targetAngle = 0f;
+        }
+
         ApplyRotation();
     }
 
@@ -78,22 +84,21 @@ public class SteeringWheelTransformer : MonoBehaviour, ITransformer
     public void SetAngle(float angle)
     {
         CaptureRestRotation();
-        Angle = angle;
-        ApplyRotation();
+        targetAngle = angle;
     }
 
     public void Center()
     {
         CaptureRestRotation();
         Angle = 0f;
+        targetAngle = 0f;
         ApplyRotation();
     }
 
     public void BeginTransform()
     {
         IsGrabbed = true;
-        initialLocalRotation = transform.localRotation;
-        grabStartAngle = Angle;
+        targetAngle = Angle;
         hasGrabDirection = TryGetGrabDirection(out lastGrabDirection, out Vector3 _);
         hasGrabRotation = TryGetGrabRotation(out lastGrabRotation);
     }
@@ -153,7 +158,7 @@ public class SteeringWheelTransformer : MonoBehaviour, ITransformer
             deltaAngle = 0f;
         }
 
-        Angle += deltaAngle;
+        targetAngle += deltaAngle;
 
         if (hasDirection)
         {
@@ -166,8 +171,6 @@ public class SteeringWheelTransformer : MonoBehaviour, ITransformer
             lastGrabRotation = currentRotation;
             hasGrabRotation = true;
         }
-
-        transform.localRotation = initialLocalRotation * Quaternion.AngleAxis(Angle - grabStartAngle, localAxis);
     }
 
     public void EndTransform()
