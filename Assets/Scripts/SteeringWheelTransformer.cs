@@ -6,7 +6,7 @@ public class SteeringWheelTransformer : MonoBehaviour, ITransformer
 {
     [SerializeField]
     [Tooltip("Degrees per second the wheel recenters when it is not being held.")]
-    private float returnSpeed = 90f;
+    private float returnSpeed = 240f;
 
     [SerializeField]
     [Tooltip("Maximum degrees per second the wheel can rotate while being steered.")]
