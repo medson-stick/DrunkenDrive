@@ -6091,6 +6091,11 @@ MonoBehaviour:
   turnSpeed: 60
   steerSign: 1
   lockPlayerLocomotion: 1
+  impactSlowScale: 0.25
+  impactRecoveryDuration: 1.2
+  impactBounceSpeed: 2.5
+  impactBounceDuration: 0.2
+  impactCooldown: 0.4
   onCrash:
     m_PersistentCalls:
       m_Calls: []
@@ -6113,8 +6118,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 1, y: 0.74469835, z: 1.5584717}
-  m_Center: {x: 0, y: 0.39671442, z: 0.013244629}
+  m_Size: {x: 1, y: 0.74469835, z: 0.7994385}
+  m_Center: {x: 0, y: 0.39671442, z: 0.39276123}
 --- !u!1 &836242409
 GameObject:
   m_ObjectHideFlags: 0
