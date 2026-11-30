@@ -31,9 +31,37 @@ public class DrivingController : MonoBehaviour
     [SerializeField] private float turnSpeed = 60f;
     [SerializeField] private float steerSign = 1f;
     [SerializeField] private bool lockPlayerLocomotion = true;
+
+    [Header("Impact Response")]
+    [SerializeField]
+    [Tooltip("Fraction of forward speed retained immediately after hitting an obstacle.")]
+    [Range(0f, 1f)]
+    private float impactSlowScale = 0.25f;
+
+    [SerializeField]
+    [Tooltip("Seconds over which forward speed recovers after an impact.")]
+    private float impactRecoveryDuration = 1.2f;
+
+    [SerializeField]
+    [Tooltip("Pushback speed applied along the impact direction, in meters per second.")]
+    private float impactBounceSpeed = 2.5f;
+
+    [SerializeField]
+    [Tooltip("Seconds the pushback takes to fade out.")]
+    private float impactBounceDuration = 0.2f;
+
+    [SerializeField]
+    [Tooltip("Minimum seconds between impact reactions so the car doesn't bounce every frame.")]
+    private float impactCooldown = 0.4f;
+
     public UnityEvent onCrash = new UnityEvent();
 
     private bool crashed;
+    private bool wasBlocked;
+    private float impactRecoveryTimer;
+    private float impactBounceTimer;
+    private float impactCooldownTimer;
+    private Vector3 impactBounceVelocity;
     private float baseForwardSpeed;
     private bool intoxicated;
     private float intoxicatedElapsed;
@@ -313,6 +341,8 @@ public class DrivingController : MonoBehaviour
             return;
         }
 
+        impactCooldownTimer = Mathf.Max(0f, impactCooldownTimer - Time.deltaTime);
+
         float intoxicationRamp = 0f;
 
         if (intoxicated)
@@ -345,8 +375,10 @@ public class DrivingController : MonoBehaviour
             intoxicationRamp);
 
         float yawDelta = steer * steerSign * turnSpeed * turnSensitivity * Time.deltaTime;
-        Vector3 forwardDelta = transform.forward * (forwardSpeed * Time.deltaTime);
+        float speedFactor = GetImpactSpeedFactor();
+        Vector3 forwardDelta = transform.forward * (forwardSpeed * speedFactor * Time.deltaTime);
         MoveCar(yawDelta, forwardDelta);
+        ApplyImpactBounce();
     }
 
     private void MoveCar(float yawDelta, Vector3 forwardDelta)
@@ -414,6 +446,18 @@ public class DrivingController : MonoBehaviour
 
         transform.position += direction * allowedDistance;
 
+        bool blocked = allowedDistance < distance - 0.0001f;
+
+        if (blocked && !wasBlocked && crashCollider == null)
+        {
+            float strength = distance > 0.0001f
+                ? 1f - Mathf.Clamp01(allowedDistance / distance)
+                : 1f;
+            TriggerImpact(direction, strength);
+        }
+
+        wasBlocked = blocked;
+
         if (crashCollider == null && intoxicated)
         {
             crashCollider = FindCrashOverlap(castCenter + direction * allowedDistance, castRotation);
@@ -426,6 +470,49 @@ public class DrivingController : MonoBehaviour
                 crashCollider);
             TriggerCrash();
         }
+    }
+
+    private float GetImpactSpeedFactor()
+    {
+        if (impactRecoveryTimer <= 0f)
+        {
+            return 1f;
+        }
+
+        impactRecoveryTimer = Mathf.Max(0f, impactRecoveryTimer - Time.deltaTime);
+        float progress = 1f - Mathf.Clamp01(
+            impactRecoveryTimer / Mathf.Max(impactRecoveryDuration, 0.0001f));
+
+        return Mathf.Lerp(impactSlowScale, 1f, progress);
+    }
+
+    private void ApplyImpactBounce()
+    {
+        if (impactBounceTimer <= 0f)
+        {
+            return;
+        }
+
+        impactBounceTimer = Mathf.Max(0f, impactBounceTimer - Time.deltaTime);
+        float fade = Mathf.Clamp01(
+            impactBounceTimer / Mathf.Max(impactBounceDuration, 0.0001f));
+
+        transform.position += impactBounceVelocity * fade * Time.deltaTime;
+    }
+
+    private void TriggerImpact(Vector3 direction, float strength)
+    {
+        if (impactCooldownTimer > 0f)
+        {
+            return;
+        }
+
+        impactCooldownTimer = impactCooldown;
+        impactRecoveryTimer = impactRecoveryDuration;
+        impactBounceTimer = impactBounceDuration;
+
+        float scale = Mathf.Lerp(0.5f, 1f, Mathf.Clamp01(strength));
+        impactBounceVelocity = -direction.normalized * (impactBounceSpeed * scale);
     }
 
     private Collider FindCrashOverlap(Vector3 center, Quaternion rotation)
