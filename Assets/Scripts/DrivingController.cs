@@ -39,6 +39,10 @@ public class DrivingController : MonoBehaviour
     [SerializeField]
     [Tooltip("Degrees per second the steering wheel recenters when released.")]
     private float steeringWheelReturnSpeed = 240f;
+
+    [SerializeField]
+    [Tooltip("Degrees per second the steering wheel recenters when released while fully intoxicated.")]
+    private float intoxicatedSteeringWheelReturnSpeed = 90f;
     [SerializeField] private bool lockPlayerLocomotion = true;
 
     [Header("Impact Response")]
@@ -365,6 +369,14 @@ public class DrivingController : MonoBehaviour
             forwardSpeed = Mathf.Lerp(
                 baseForwardSpeed,
                 Mathf.Max(baseForwardSpeed, intoxicatedMaxSpeed),
+                intoxicationRamp);
+        }
+
+        if (steeringWheel != null)
+        {
+            steeringWheel.ReturnSpeed = Mathf.Lerp(
+                steeringWheelReturnSpeed,
+                intoxicatedSteeringWheelReturnSpeed,
                 intoxicationRamp);
         }
 
