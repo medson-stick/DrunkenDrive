@@ -1,0 +1,41 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 12224d9083764a7fa7f5fbe605f72b3d, type: 3}
+  m_Name: GameAudioConfig
+  m_EditorClassIdentifier: 
+  startButtonClick: {fileID: 8300000, guid: f3602601bc4e8b84990e65f4ae515754, type: 3}
+  startButtonClickVolume: 1
+  sceneTransition: {fileID: 8300000, guid: d6604a2a5c8aed24b8101ffa147b42b9, type: 3}
+  sceneTransitionVolume: 1
+  phoneBuzz: {fileID: 8300000, guid: 8e81e12f48bc4684c8dbf8f334bb995f, type: 3}
+  phoneBuzzVolume: 1
+  playerMovement: {fileID: 8300000, guid: 048351709eb374f4aaddcdd185470f65, type: 3}
+  playerMovementVolume: 0.582
+  drinking: {fileID: 8300000, guid: 916f5d1447923b944ad2aa18f838bc05, type: 3}
+  drinkingVolume: 1
+  apartmentAmbient: {fileID: 8300000, guid: 1fe36d49ed9485b4a89954a768c820a0, type: 3}
+  apartmentAmbientVolume: 0.9
+  partyMusic: {fileID: 8300000, guid: d393a5d63838cbb49806ed404b57b327, type: 3}
+  partyMusicVolume: 0.055
+  partyChatter: {fileID: 8300000, guid: 3c583cd74e827ce419bc6a957c6ff60f, type: 3}
+  partyChatterVolume: 0.119
+  carDrive: {fileID: 8300000, guid: c34578018b87996499db8b8844386755, type: 3}
+  carDriveVolume: 0.8
+  carDriveIntoxicated: {fileID: 8300000, guid: 88c11f285acb9924c9b1d9813a47c2f8, type: 3}
+  carDriveIntoxicatedVolume: 0.8
+  crash: {fileID: 8300000, guid: 6ae6945e35865c345ada6f247001b665, type: 3}
+  crashVolume: 1
+  masterVolume: 1
+  clearAudioCutoff: 22000
+  drunkAudioCutoff: 900
+  audioWobbleCutoff: 500
+  audioWobbleSpeed: 0.8

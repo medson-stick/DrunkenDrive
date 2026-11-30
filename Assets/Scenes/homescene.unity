@@ -3282,17 +3282,53 @@ PrefabInstance:
       propertyPath: m_TagString
       value: Furniture
       objectReference: {fileID: 0}
+    - target: {fileID: 437969887702868494, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 2.1786604
+      objectReference: {fileID: 0}
+    - target: {fileID: 437969887702868494, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 2.2248173
+      objectReference: {fileID: 0}
+    - target: {fileID: 437969887702868494, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 2.814394
+      objectReference: {fileID: 0}
+    - target: {fileID: 437969887702868494, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -1.1469
+      objectReference: {fileID: 0}
+    - target: {fileID: 437969887702868494, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.14987
+      objectReference: {fileID: 0}
+    - target: {fileID: 437969887702868494, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -1.4452
+      objectReference: {fileID: 0}
     - target: {fileID: 496459510050454725, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
       propertyPath: m_TagString
       value: Furniture
+      objectReference: {fileID: 0}
+    - target: {fileID: 679801280464626265, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
+      propertyPath: m_Convex
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 691269696203536002, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
       propertyPath: m_TagString
       value: Furniture
       objectReference: {fileID: 0}
+    - target: {fileID: 757832464713083066, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
+      propertyPath: m_Convex
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 1039311243834240265, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
       propertyPath: m_TagString
       value: Furniture
+      objectReference: {fileID: 0}
+    - target: {fileID: 1078690917622443984, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
+      propertyPath: m_Convex
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 1164255943527289700, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
       propertyPath: m_TagString
@@ -3310,6 +3346,14 @@ PrefabInstance:
       propertyPath: m_TagString
       value: Furniture
       objectReference: {fileID: 0}
+    - target: {fileID: 1865648392497429727, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
+      propertyPath: m_Convex
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 1888996212125785256, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
+      propertyPath: m_Convex
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 1978174503661032339, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
       propertyPath: m_TagString
       value: Furniture
@@ -3318,9 +3362,17 @@ PrefabInstance:
       propertyPath: m_TagString
       value: Furniture
       objectReference: {fileID: 0}
+    - target: {fileID: 2136331120724916208, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
+      propertyPath: m_Convex
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 2170228610310467861, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
       propertyPath: m_TagString
       value: Furniture
+      objectReference: {fileID: 0}
+    - target: {fileID: 2435579052932262420, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
+      propertyPath: m_Convex
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2476926553262917736, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
       propertyPath: m_TagString
@@ -3338,9 +3390,17 @@ PrefabInstance:
       propertyPath: m_TagString
       value: Furniture
       objectReference: {fileID: 0}
+    - target: {fileID: 2850061352072157278, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
+      propertyPath: m_Convex
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 2970316858637137928, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
       propertyPath: m_TagString
       value: Furniture
+      objectReference: {fileID: 0}
+    - target: {fileID: 3086494969231039583, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
+      propertyPath: m_Convex
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3196106871185348039, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
       propertyPath: m_TagString
@@ -3362,6 +3422,18 @@ PrefabInstance:
       propertyPath: m_TagString
       value: Furniture
       objectReference: {fileID: 0}
+    - target: {fileID: 3971631177809446360, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
+      propertyPath: m_Convex
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 3984369402288558706, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
+      propertyPath: m_Convex
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4006074537153757188, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
+      propertyPath: m_Convex
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 4034145116381528806, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
       propertyPath: m_TagString
       value: Furniture
@@ -3374,9 +3446,25 @@ PrefabInstance:
       propertyPath: m_IsKinematic
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 4319728846127304879, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
+      propertyPath: m_Convex
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4518502294237365225, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
+      propertyPath: m_Convex
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 4625633165912937798, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
       propertyPath: m_TagString
       value: Furniture
+      objectReference: {fileID: 0}
+    - target: {fileID: 4675438408615143128, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
+      propertyPath: m_Convex
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 4701272708903611523, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
+      propertyPath: m_Convex
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 4835539720174179758, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
       propertyPath: m_TagString
@@ -3393,6 +3481,10 @@ PrefabInstance:
     - target: {fileID: 5284683845599382166, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
       propertyPath: m_TagString
       value: Furniture
+      objectReference: {fileID: 0}
+    - target: {fileID: 5563618266176136014, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
+      propertyPath: m_Convex
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 5605089424316779278, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
       propertyPath: m_LocalPosition.x
@@ -3462,6 +3554,10 @@ PrefabInstance:
       propertyPath: m_TagString
       value: Furniture
       objectReference: {fileID: 0}
+    - target: {fileID: 5849755889996176915, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
+      propertyPath: m_Convex
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 5976014089688451633, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
       propertyPath: m_TagString
       value: Furniture
@@ -3469,6 +3565,34 @@ PrefabInstance:
     - target: {fileID: 6011876201680727717, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
       propertyPath: m_TagString
       value: Furniture
+      objectReference: {fileID: 0}
+    - target: {fileID: 6067445946701444441, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
+      propertyPath: m_Convex
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6123645224171392039, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
+      propertyPath: m_Convex
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 6235673051554542138, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.411731
+      objectReference: {fileID: 0}
+    - target: {fileID: 6235673051554542138, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1.4428456
+      objectReference: {fileID: 0}
+    - target: {fileID: 6235673051554542138, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1.8217472
+      objectReference: {fileID: 0}
+    - target: {fileID: 6235673051554542138, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0.1491
+      objectReference: {fileID: 0}
+    - target: {fileID: 6235673051554542138, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: -1.4326
       objectReference: {fileID: 0}
     - target: {fileID: 6295085891617683311, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
       propertyPath: m_TagString
@@ -3494,6 +3618,10 @@ PrefabInstance:
       propertyPath: m_TagString
       value: Furniture
       objectReference: {fileID: 0}
+    - target: {fileID: 7270282161819916735, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
+      propertyPath: m_Convex
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 7400547488081860167, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
       propertyPath: m_TagString
       value: Furniture
@@ -3502,17 +3630,37 @@ PrefabInstance:
       propertyPath: m_TagString
       value: Furniture
       objectReference: {fileID: 0}
+    - target: {fileID: 7560831637608405780, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
+      propertyPath: m_Convex
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 7837475771519858174, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
       propertyPath: m_TagString
       value: Furniture
+      objectReference: {fileID: 0}
+    - target: {fileID: 7905139044492825943, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
+      propertyPath: m_Convex
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8095065918172856141, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
       propertyPath: m_TagString
       value: Furniture
       objectReference: {fileID: 0}
+    - target: {fileID: 8160767657336642078, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
+      propertyPath: m_Convex
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8188581282971030641, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
       propertyPath: m_TagString
       value: Furniture
+      objectReference: {fileID: 0}
+    - target: {fileID: 8273059042467191484, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
+      propertyPath: m_Convex
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8391684637845808017, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
+      propertyPath: m_Convex
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 8417370587749131829, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
       propertyPath: m_TagString
@@ -3530,19 +3678,93 @@ PrefabInstance:
       propertyPath: m_TagString
       value: Furniture
       objectReference: {fileID: 0}
+    - target: {fileID: 8844530606448058046, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
+      propertyPath: m_Convex
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8846646976184661833, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
+      propertyPath: m_Convex
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8942498055504136674, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
       propertyPath: m_TagString
       value: Furniture
+      objectReference: {fileID: 0}
+    - target: {fileID: 8966740606953667584, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
+      propertyPath: m_Convex
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 9027737466085398933, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
       propertyPath: m_TagString
       value: Furniture
       objectReference: {fileID: 0}
+    - target: {fileID: 9035972129534719743, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
+      propertyPath: m_Convex
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 9123289619135634945, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 0.055670515
+      objectReference: {fileID: 0}
+    - target: {fileID: 9188483520693263363, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
+      propertyPath: m_Convex
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 6466256762736886415, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5215047942740855891}
+  m_SourcePrefab: {fileID: 100100000, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
+--- !u!1 &5215047942740855890 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 6466256762736886415, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
+  m_PrefabInstance: {fileID: 5215047942740855889}
+  m_PrefabAsset: {fileID: 0}
+--- !u!65 &5215047942740855891
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5215047942740855890}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.19882324, y: 0.08130603, z: 0.081136525}
+  m_Center: {x: -0.00000012353382, y: 0.0000000032556184, z: -0.06214845}
+--- !u!1001 &7000000000000000000
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 300003, guid: f0e1d2c3b4a5968778695a4b3c2d1e0f, type: 3}
+      propertyPath: m_text
+      value: Yooo! Last chance man! Come to the party! It's about to start!! :D
+      objectReference: {fileID: 0}
+    - target: {fileID: 300003, guid: f0e1d2c3b4a5968778695a4b3c2d1e0f, type: 3}
+      propertyPath: m_textAlignment
+      value: 65535
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
     m_AddedComponents: []
-  m_SourcePrefab: {fileID: 100100000, guid: 3e170d5feb5a34a4683fa52c045a9be9, type: 3}
+  m_SourcePrefab: {fileID: 100100000, guid: f0e1d2c3b4a5968778695a4b3c2d1e0f, type: 3}
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -3552,3 +3774,4 @@ SceneRoots:
   - {fileID: 1939931262}
   - {fileID: 1485111386}
   - {fileID: 334162589}
+  - {fileID: 7000000000000000000}

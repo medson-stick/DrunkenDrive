@@ -35,6 +35,17 @@ public class BeerDrunkEffect : MonoBehaviour
     [SerializeField] private float maxSwayDistance = 0.02f;
     [SerializeField] private float intensityChangeSpeed = 1.25f;
 
+    [SerializeField] private float wobbleSpeed = 0.55f;
+    [SerializeField] private float wobbleDistortion = 0.12f;
+    [SerializeField] private float wobbleCenter = 0.06f;
+    [SerializeField] private float wobbleChromatic = 0.1f;
+    [SerializeField] private float wobbleRollAngle = 1.4f;
+    [SerializeField] private float clearAudioCutoff = 22000f;
+    [SerializeField] private float drunkAudioCutoff = 900f;
+    [SerializeField] private float audioWobbleSpeed = 0.8f;
+    [SerializeField] private float audioWobbleCutoff = 500f;
+    [SerializeField] private float maxDimming = 0.25f;
+
     private int bottleCount;
     private float intensity;
     private float targetIntensity;
@@ -42,6 +53,7 @@ public class BeerDrunkEffect : MonoBehaviour
     private Transform centerEye;
     private Volume volume;
     private bool postProcessingEnabled;
+    private bool blurDisabled;
     private DepthOfField depthOfField;
     private ChromaticAberration chromaticAberration;
     private LensDistortion lensDistortion;
@@ -65,6 +77,16 @@ public class BeerDrunkEffect : MonoBehaviour
         BottleCountChanged?.Invoke(bottleCount);
     }
 
+    public void DisableBlur()
+    {
+        blurDisabled = true;
+
+        if (depthOfField != null)
+        {
+            depthOfField.active = false;
+        }
+    }
+
     private void Awake()
     {
         if (instance != null && instance != this)
@@ -74,6 +96,16 @@ public class BeerDrunkEffect : MonoBehaviour
         }
 
         instance = this;
+
+        GameAudioConfig audioConfig = Resources.Load<GameAudioConfig>("GameAudioConfig");
+        if (audioConfig != null)
+        {
+            clearAudioCutoff = audioConfig.clearAudioCutoff;
+            drunkAudioCutoff = audioConfig.drunkAudioCutoff;
+            audioWobbleCutoff = audioConfig.audioWobbleCutoff;
+            audioWobbleSpeed = audioConfig.audioWobbleSpeed;
+        }
+
         BuildVolume();
         AcquireCamera();
     }
@@ -90,6 +122,7 @@ public class BeerDrunkEffect : MonoBehaviour
 
         ApplyVolume();
         ApplySway();
+        ApplyAudio();
     }
 
     private void BuildVolume()
@@ -160,10 +193,16 @@ public class BeerDrunkEffect : MonoBehaviour
             EnablePostProcessing();
         }
 
+        float time = Time.time;
+        float wobble = (Mathf.PerlinNoise(time * wobbleSpeed, 3.7f) - 0.5f) * 2f;
+        float wobbleX = (Mathf.PerlinNoise(time * wobbleSpeed * 0.6f, 5.1f) - 0.5f) * 2f;
+        float wobbleY = (Mathf.PerlinNoise(time * wobbleSpeed * 0.75f, 9.4f) - 0.5f) * 2f;
+
         if (depthOfField != null)
         {
-            depthOfField.active = on;
-            if (on)
+            bool depthOfFieldOn = on && !blurDisabled;
+            depthOfField.active = depthOfFieldOn;
+            if (depthOfFieldOn)
             {
                 depthOfField.mode.Override(DepthOfFieldMode.Gaussian);
                 depthOfField.gaussianStart.Override(0.15f);
@@ -178,7 +217,8 @@ public class BeerDrunkEffect : MonoBehaviour
             chromaticAberration.active = on;
             if (on)
             {
-                chromaticAberration.intensity.Override(Mathf.Lerp(0f, 0.7f, intensity));
+                chromaticAberration.intensity.Override(Mathf.Clamp01(
+                    Mathf.Lerp(0f, 0.7f, intensity) + wobble * wobbleChromatic * intensity));
             }
         }
 
@@ -187,7 +227,13 @@ public class BeerDrunkEffect : MonoBehaviour
             lensDistortion.active = on;
             if (on)
             {
-                lensDistortion.intensity.Override(Mathf.Lerp(0f, -0.4f, intensity));
+                lensDistortion.intensity.Override(Mathf.Clamp(
+                    Mathf.Lerp(0f, -0.4f, intensity) + wobble * wobbleDistortion * intensity,
+                    -1f,
+                    1f));
+                lensDistortion.center.Override(new Vector2(
+                    0.5f + wobbleX * wobbleCenter * intensity,
+                    0.5f + wobbleY * wobbleCenter * intensity));
                 lensDistortion.scale.Override(Mathf.Lerp(1f, 0.92f, intensity));
             }
         }
@@ -197,7 +243,8 @@ public class BeerDrunkEffect : MonoBehaviour
             vignette.active = on;
             if (on)
             {
-                vignette.intensity.Override(Mathf.Lerp(0f, 0.55f, intensity));
+                vignette.intensity.Override(Mathf.Clamp01(
+                    Mathf.Lerp(0f, 0.55f, intensity) + Mathf.Abs(wobble) * 0.06f * intensity));
                 vignette.smoothness.Override(0.45f);
                 vignette.color.Override(new Color(0.05f, 0f, 0.05f, 1f));
             }
@@ -209,7 +256,10 @@ public class BeerDrunkEffect : MonoBehaviour
             if (on)
             {
                 colorAdjustments.saturation.Override(Mathf.Lerp(0f, -40f, intensity));
-                colorAdjustments.postExposure.Override(Mathf.Lerp(0f, -0.2f, intensity));
+                colorAdjustments.postExposure.Override(
+                    Mathf.Lerp(0f, -0.2f, intensity)
+                    + wobble * 0.05f * intensity
+                    + Mathf.Lerp(0f, -maxDimming, intensity));
             }
         }
     }
@@ -227,8 +277,10 @@ public class BeerDrunkEffect : MonoBehaviour
         float pitch = (Mathf.PerlinNoise(time * 0.33f, 4.1f) - 0.5f) * 2f * angle * 0.45f;
         float yaw = (Mathf.PerlinNoise(time * 0.27f, 8.7f) - 0.5f) * 2f * angle * 0.7f;
         float roll = (Mathf.PerlinNoise(time * 0.41f, 1.3f) - 0.5f) * 2f * angle;
+        float wobbleRoll = (Mathf.PerlinNoise(time * 0.85f, 3.3f) - 0.5f) * 2f
+            * wobbleRollAngle * intensity;
 
-        centerEye.localRotation *= Quaternion.Euler(pitch, yaw, roll);
+        centerEye.localRotation *= Quaternion.Euler(pitch, yaw, roll + wobbleRoll);
 
         float distance = maxSwayDistance * intensity;
         Vector3 offset = new Vector3(
@@ -239,12 +291,23 @@ public class BeerDrunkEffect : MonoBehaviour
         centerEye.localPosition += offset;
     }
 
+    private void ApplyAudio()
+    {
+        float wobble = (Mathf.PerlinNoise(Time.time * audioWobbleSpeed, 6.1f) - 0.5f) * 2f;
+        float cutoff = Mathf.Lerp(clearAudioCutoff, drunkAudioCutoff, intensity)
+            + wobble * audioWobbleCutoff * intensity;
+
+        GameAudio.SetIntoxicationMuffle(cutoff, Mathf.Lerp(1f, 1.35f, intensity));
+    }
+
     private void OnDestroy()
     {
         if (instance == this)
         {
             instance = null;
         }
+
+        GameAudio.SetIntoxicationMuffle(22000f, 1f);
 
         if (volume != null && volume.profile != null)
         {

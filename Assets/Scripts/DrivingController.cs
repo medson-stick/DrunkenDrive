@@ -7,6 +7,7 @@ using Oculus.Interaction.Locomotion;
 using Oculus.Interaction.Surfaces;
 using UnityEngine;
 using UnityEngine.Events;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 [DefaultExecutionOrder(10000)]
@@ -21,6 +22,10 @@ public class DrivingController : MonoBehaviour
     [SerializeField]
     [Tooltip("Seconds after a PartyScene return before the car reaches its intoxicated top speed.")]
     private float intoxicatedRampDuration = 90f;
+
+    [SerializeField]
+    [Tooltip("Turn-speed multiplier reached at full intoxication.")]
+    private float intoxicatedTurnSensitivity = 1.6f;
 
     [SerializeField] private float maxSteerAngle = 90f;
     [SerializeField] private float turnSpeed = 60f;
@@ -38,9 +43,11 @@ public class DrivingController : MonoBehaviour
     private CapsuleCollider playerCapsule;
     private Transform interactionRig;
     private BoxCollider carCollider;
+    private Material nightSkybox;
     private Vector3 manualLastDirection;
     private float manualAngle;
     private bool manualActive;
+    private OVRInput.Controller manualController;
 
     private void Awake()
     {
@@ -65,6 +72,7 @@ public class DrivingController : MonoBehaviour
     private void Start()
     {
         LockPlayerLocomotion();
+        GameAudio.SetCarAudio(intoxicated);
     }
 
     private void LateUpdate()
@@ -231,28 +239,46 @@ public class DrivingController : MonoBehaviour
 
     private void HideCrashPanelsAtStart()
     {
-        foreach (Transform candidate in FindObjectsByType<Transform>(FindObjectsInactive.Include))
+        foreach (GameObject root in SceneManager.GetActiveScene().GetRootGameObjects())
         {
-            string name = candidate.name.ToLowerInvariant();
-
-            if (name.Contains("crash")
-                || name.Contains("game over")
-                || name.Contains("gameover")
-                || name.Contains("wreck"))
+            foreach (Transform candidate in root.GetComponentsInChildren<Transform>(true))
             {
-                HidePanel(candidate.gameObject);
-            }
-        }
+                if (candidate.GetComponentInParent<CrashScreen>(true) != null)
+                {
+                    continue;
+                }
 
-        foreach (Image image in FindObjectsByType<Image>(FindObjectsInactive.Include))
-        {
-            if (!image.isActiveAndEnabled || !IsGrey(image.color))
+                if (candidate.GetComponentInParent<Canvas>(true) == null)
+                {
+                    continue;
+                }
+
+                string name = candidate.name.ToLowerInvariant();
+
+                if (name.Contains("crash")
+                    || name.Contains("game over")
+                    || name.Contains("gameover")
+                    || name.Contains("wreck"))
+                {
+                    HidePanel(candidate.gameObject);
+                }
+            }
+
+            foreach (Image image in root.GetComponentsInChildren<Image>(true))
             {
-                continue;
-            }
+                if (image.GetComponentInParent<CrashScreen>(true) != null)
+                {
+                    continue;
+                }
 
-            Canvas canvas = image.GetComponentInParent<Canvas>();
-            HidePanel(canvas != null ? canvas.gameObject : image.gameObject);
+                if (!image.isActiveAndEnabled || !IsGrey(image.color))
+                {
+                    continue;
+                }
+
+                Canvas canvas = image.GetComponentInParent<Canvas>();
+                HidePanel(canvas != null ? canvas.gameObject : image.gameObject);
+            }
         }
     }
 
@@ -287,17 +313,19 @@ public class DrivingController : MonoBehaviour
             return;
         }
 
+        float intoxicationRamp = 0f;
+
         if (intoxicated)
         {
             intoxicatedElapsed += Time.deltaTime;
-            float ramp = intoxicatedRampDuration > 0.01f
+            intoxicationRamp = intoxicatedRampDuration > 0.01f
                 ? Mathf.Clamp01(intoxicatedElapsed / intoxicatedRampDuration)
                 : 1f;
 
             forwardSpeed = Mathf.Lerp(
                 baseForwardSpeed,
                 Mathf.Max(baseForwardSpeed, intoxicatedMaxSpeed),
-                ramp);
+                intoxicationRamp);
         }
 
         UpdateManualSteering();
@@ -311,7 +339,12 @@ public class DrivingController : MonoBehaviour
             steer = angle / Mathf.Max(maxSteerAngle, 1f);
         }
 
-        float yawDelta = steer * steerSign * turnSpeed * Time.deltaTime;
+        float turnSensitivity = Mathf.Lerp(
+            1f,
+            Mathf.Max(1f, intoxicatedTurnSensitivity),
+            intoxicationRamp);
+
+        float yawDelta = steer * steerSign * turnSpeed * turnSensitivity * Time.deltaTime;
         Vector3 forwardDelta = transform.forward * (forwardSpeed * Time.deltaTime);
         MoveCar(yawDelta, forwardDelta);
     }
@@ -356,12 +389,10 @@ public class DrivingController : MonoBehaviour
             castRotation,
             distance + skin,
             ~0,
-            QueryTriggerInteraction.Ignore);
+            QueryTriggerInteraction.Collide);
 
         float allowedDistance = distance;
-        float nearestDistance = float.MaxValue;
-        Collider nearestCollider = null;
-        Vector3 nearestNormal = Vector3.zero;
+        Collider crashCollider = null;
 
         foreach (RaycastHit hit in hits)
         {
@@ -370,37 +401,56 @@ public class DrivingController : MonoBehaviour
                 continue;
             }
 
-            if (hit.distance < nearestDistance)
-            {
-                nearestDistance = hit.distance;
-                nearestCollider = hit.collider;
-                nearestNormal = hit.normal;
-            }
-
-            if (hit.distance < allowedDistance)
+            if (!hit.collider.isTrigger && hit.distance < allowedDistance)
             {
                 allowedDistance = Mathf.Max(0f, hit.distance - skin);
+            }
+
+            if (crashCollider == null && intoxicated && HasTag(hit.collider.transform, "Crash"))
+            {
+                crashCollider = hit.collider;
             }
         }
 
         transform.position += direction * allowedDistance;
 
-        if (nearestCollider != null)
+        if (crashCollider == null && intoxicated)
         {
-            float impact = Vector3.Dot(direction, -nearestNormal);
+            crashCollider = FindCrashOverlap(castCenter + direction * allowedDistance, castRotation);
+        }
 
-            if (nearestDistance > 0.01f
-                && impact > 0.25f
-                && Mathf.Abs(nearestNormal.y) < 0.7f
-                && HasTag(nearestCollider.transform, "Crash"))
+        if (crashCollider != null)
+        {
+            Debug.LogWarning(
+                $"[Crash] Car hit '{crashCollider.name}' under '{crashCollider.transform.root.name}'.",
+                crashCollider);
+            TriggerCrash();
+        }
+    }
+
+    private Collider FindCrashOverlap(Vector3 center, Quaternion rotation)
+    {
+        Collider[] overlaps = Physics.OverlapBox(
+            center,
+            GetCarHalfExtents(),
+            rotation,
+            ~0,
+            QueryTriggerInteraction.Collide);
+
+        foreach (Collider overlap in overlaps)
+        {
+            if (IsIgnoredCollider(overlap))
             {
-                Debug.LogWarning(
-                    $"[Crash] Car hit '{nearestCollider.name}' under '{nearestCollider.transform.root.name}', " +
-                    $"distance={nearestDistance:F2}, normal={nearestNormal}, impact={impact:F2}.",
-                    nearestCollider);
-                TriggerCrash();
+                continue;
+            }
+
+            if (HasTag(overlap.transform, "Crash"))
+            {
+                return overlap;
             }
         }
+
+        return null;
     }
 
     private bool OverlapsObstacle(Vector3 center, Vector3 halfExtents, Quaternion rotation)
@@ -430,6 +480,63 @@ public class DrivingController : MonoBehaviour
         baseForwardSpeed = forwardSpeed;
         intoxicatedElapsed = 0f;
         intoxicated = true;
+        ApplyNightLighting();
+        GameAudio.SetCarAudio(true);
+    }
+
+    private void ApplyNightLighting()
+    {
+        if (nightSkybox != null)
+        {
+            return;
+        }
+
+        RenderSettings.ambientMode = UnityEngine.Rendering.AmbientMode.Trilight;
+        RenderSettings.ambientSkyColor = new Color(0.07f, 0.09f, 0.16f);
+        RenderSettings.ambientEquatorColor = new Color(0.03f, 0.04f, 0.07f);
+        RenderSettings.ambientGroundColor = new Color(0.01f, 0.012f, 0.02f);
+        RenderSettings.ambientIntensity = 1f;
+
+        RenderSettings.fog = true;
+        RenderSettings.fogMode = FogMode.ExponentialSquared;
+        RenderSettings.fogColor = new Color(0.01f, 0.015f, 0.035f);
+        RenderSettings.fogDensity = 0.006f;
+
+        if (RenderSettings.skybox != null)
+        {
+            nightSkybox = new Material(RenderSettings.skybox);
+            nightSkybox.SetFloat("_SunDisk", 0f);
+            nightSkybox.SetFloat("_SunSize", 0.02f);
+            nightSkybox.SetFloat("_AtmosphereThickness", 0.35f);
+            nightSkybox.SetColor("_SkyTint", new Color(0.02f, 0.025f, 0.06f));
+            nightSkybox.SetColor("_GroundColor", new Color(0.01f, 0.012f, 0.02f));
+            nightSkybox.SetFloat("_Exposure", 0.18f);
+            RenderSettings.skybox = nightSkybox;
+        }
+
+        foreach (Light sceneLight in FindObjectsByType<Light>(FindObjectsInactive.Include))
+        {
+            if (sceneLight.type != LightType.Directional)
+            {
+                continue;
+            }
+
+            sceneLight.color = new Color(0.55f, 0.65f, 1f);
+            sceneLight.intensity = 0.3f;
+            sceneLight.transform.rotation = Quaternion.Euler(30f, -150f, 0f);
+        }
+
+        DynamicGI.UpdateEnvironment();
+    }
+
+    private void OnDestroy()
+    {
+        GameAudio.StopCarAudio();
+
+        if (nightSkybox != null)
+        {
+            Destroy(nightSkybox);
+        }
     }
 
     public void TriggerCrash()
@@ -446,7 +553,31 @@ public class DrivingController : MonoBehaviour
         }
 
         crashed = true;
-        manualActive = false;
+        forwardSpeed = 0f;
+        StopManualSteering();
+        BeerDrunkEffect.Instance.DisableBlur();
+        GameAudio.PlayCrash();
+        GameAudio.StopCarAudio();
+
+        CrashScreen crashScreen = CrashScreen.Instance;
+        if (crashScreen == null)
+        {
+            crashScreen = UnityEngine.Object.FindAnyObjectByType<CrashScreen>(
+                FindObjectsInactive.Include);
+        }
+
+        if (crashScreen != null)
+        {
+            if (!crashScreen.gameObject.activeSelf)
+            {
+                crashScreen.gameObject.SetActive(true);
+            }
+
+            crashScreen.Show();
+        }
+
+        DespawnCarModel();
+        HideNeighborhood();
 
         if (steeringWheel != null)
         {
@@ -462,6 +593,33 @@ public class DrivingController : MonoBehaviour
         }
 
         onCrash.Invoke();
+    }
+
+    private static void HideNeighborhood()
+    {
+        GameObject neighborhood = GameObject.Find("Neighborhood");
+        if (neighborhood == null)
+        {
+            return;
+        }
+
+        foreach (Transform child in neighborhood.transform)
+        {
+            child.gameObject.SetActive(false);
+        }
+    }
+
+    private void DespawnCarModel()
+    {
+        foreach (Renderer carRenderer in GetComponentsInChildren<Renderer>(true))
+        {
+            if (cameraRig != null && carRenderer.transform.IsChildOf(cameraRig.transform))
+            {
+                continue;
+            }
+
+            carRenderer.enabled = false;
+        }
     }
 
     private static bool HasTag(Transform target, string tag)
@@ -532,15 +690,39 @@ public class DrivingController : MonoBehaviour
         }
 
         bool leftGrip = OVRInput.Get(OVRInput.Button.PrimaryHandTrigger, OVRInput.Controller.LTouch);
-        bool rightGrip = OVRInput.Get(OVRInput.Button.SecondaryHandTrigger, OVRInput.Controller.RTouch);
+        bool rightGrip = OVRInput.Get(OVRInput.Button.PrimaryHandTrigger, OVRInput.Controller.RTouch);
 
-        if (!leftGrip && !rightGrip)
+        if (manualActive)
         {
-            StopManualSteering();
+            bool activeGrip = manualController == OVRInput.Controller.LTouch ? leftGrip : rightGrip;
+            if (activeGrip)
+            {
+                UpdateManualSteeringFromController(manualController);
+                return;
+            }
+
+            manualActive = false;
+            steeringWheel.ManualHeld = false;
+        }
+
+        if (leftGrip)
+        {
+            manualController = OVRInput.Controller.LTouch;
+        }
+        else if (rightGrip)
+        {
+            manualController = OVRInput.Controller.RTouch;
+        }
+        else
+        {
             return;
         }
 
-        OVRInput.Controller controller = leftGrip ? OVRInput.Controller.LTouch : OVRInput.Controller.RTouch;
+        UpdateManualSteeringFromController(manualController);
+    }
+
+    private void UpdateManualSteeringFromController(OVRInput.Controller controller)
+    {
         Transform trackingSpace = cameraRig != null ? cameraRig.trackingSpace : transform;
 
         Vector3 controllerPosition = trackingSpace.TransformPoint(

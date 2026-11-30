@@ -6,15 +6,19 @@ using UnityEngine.SceneManagement;
 public static class PartySceneBeerSetup
 {
     private const string PartySceneName = "PartyScene";
+    private const string AlcoholTag = "Alcohol";
+    private const string LastCallPhoneName = "Last Call Phone Story";
 
     private static ulong preparedSceneHandle = ulong.MaxValue;
     private static GameObject partyLeaveTrigger;
+    private static PhoneStory lastCallPhone;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics()
     {
         preparedSceneHandle = ulong.MaxValue;
         partyLeaveTrigger = null;
+        lastCallPhone = null;
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -60,12 +64,13 @@ public static class PartySceneBeerSetup
         }
 
         FindLeaveTrigger();
+        FindLastCallPhone();
 
         effect.BottleCountChanged -= HandleBottleCountChanged;
         effect.BottleCountChanged += HandleBottleCountChanged;
         HandleBottleCountChanged(effect.BottleCount);
 
-        BindBottles();
+        BindAlcohol();
     }
 
     private static void FindLeaveTrigger()
@@ -83,25 +88,58 @@ public static class PartySceneBeerSetup
         }
     }
 
-    private static void HandleBottleCountChanged(int count)
+    private static void FindLastCallPhone()
     {
-        if (partyLeaveTrigger != null)
+        lastCallPhone = null;
+
+        foreach (PhoneStory story in Object.FindObjectsByType<PhoneStory>(FindObjectsInactive.Include))
         {
-            partyLeaveTrigger.SetActive(count >= DrunkProgress.MaxBottles);
+            if (story.gameObject.name == LastCallPhoneName)
+            {
+                lastCallPhone = story;
+                return;
+            }
         }
     }
 
-    private static void BindBottles()
+    private static void HandleBottleCountChanged(int count)
     {
-        foreach (Grabbable grabbable in Object.FindObjectsByType<Grabbable>(FindObjectsInactive.Exclude))
+        bool allConsumed = count >= DrunkProgress.MaxBottles;
+
+        if (partyLeaveTrigger != null)
         {
-            GameObject root = grabbable.gameObject;
-            if (!root.name.Contains("Bottle", System.StringComparison.OrdinalIgnoreCase))
+            partyLeaveTrigger.SetActive(allConsumed);
+        }
+
+        if (allConsumed && lastCallPhone != null)
+        {
+            lastCallPhone.BeginStory();
+        }
+    }
+
+    private static void BindAlcohol()
+    {
+        foreach (GameObject tagged in GameObject.FindGameObjectsWithTag(AlcoholTag))
+        {
+            Grabbable grabbable = tagged.GetComponent<Grabbable>();
+
+            if (grabbable == null)
+            {
+                grabbable = tagged.GetComponentInParent<Grabbable>();
+            }
+
+            if (grabbable == null)
+            {
+                grabbable = tagged.GetComponentInChildren<Grabbable>(true);
+            }
+
+            if (grabbable == null)
             {
                 continue;
             }
 
-            if (root.GetComponent<BeerBottle>() != null)
+            GameObject root = grabbable.gameObject;
+            if (root.GetComponent<AlcoholConsumable>() != null)
             {
                 continue;
             }
@@ -109,8 +147,8 @@ public static class PartySceneBeerSetup
             GrabInteractable grabInteractable = root.GetComponentInChildren<GrabInteractable>(true);
             HandGrabInteractable handGrabInteractable = root.GetComponentInChildren<HandGrabInteractable>(true);
 
-            BeerBottle bottle = root.AddComponent<BeerBottle>();
-            bottle.Initialize(grabInteractable, handGrabInteractable);
+            AlcoholConsumable consumable = root.AddComponent<AlcoholConsumable>();
+            consumable.Initialize(grabInteractable, handGrabInteractable);
         }
     }
 }

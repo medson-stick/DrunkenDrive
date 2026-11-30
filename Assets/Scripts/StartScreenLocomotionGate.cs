@@ -23,8 +23,12 @@ public class StartScreenLocomotionGate : MonoBehaviour
     private Transform uiInterface;
     private Canvas startCanvas;
     private Button startButton;
+    [SerializeField] private float turnAngle = 45f;
+    [SerializeField] private float turnDeadzone = 0.8f;
+
     private float verticalVelocity;
     private bool canMove;
+    private bool turnReady = true;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void ResetStatics()
@@ -151,6 +155,7 @@ public class StartScreenLocomotionGate : MonoBehaviour
         }
 
         Vector2 input = OVRInput.Get(OVRInput.Axis2D.PrimaryThumbstick, OVRInput.Controller.LTouch);
+        Vector2 turnInput = OVRInput.Get(OVRInput.Axis2D.PrimaryThumbstick, OVRInput.Controller.RTouch);
         Vector3 direction = Vector3.zero;
 
         if (input.sqrMagnitude >= 0.02f)
@@ -183,6 +188,16 @@ public class StartScreenLocomotionGate : MonoBehaviour
         if (playerRoot == null)
         {
             return;
+        }
+
+        if (Mathf.Abs(turnInput.x) <= turnDeadzone)
+        {
+            turnReady = true;
+        }
+        else if (turnReady)
+        {
+            playerRoot.Rotate(Vector3.up, Mathf.Sign(turnInput.x) * turnAngle, Space.World);
+            turnReady = false;
         }
 
         Vector3 horizontalDelta = direction * (MoveSpeed * Time.deltaTime);
@@ -276,6 +291,8 @@ public class StartScreenLocomotionGate : MonoBehaviour
 
     private void UnlockLocomotion()
     {
+        GameAudio.PlayStartButton();
+
         if (uiInterface != null && !transform.IsChildOf(uiInterface))
         {
             uiInterface.gameObject.SetActive(false);
@@ -286,6 +303,12 @@ public class StartScreenLocomotionGate : MonoBehaviour
         }
 
         RefreshMovementState(true);
+
+        PhoneStory story = UnityEngine.Object.FindAnyObjectByType<PhoneStory>(FindObjectsInactive.Include);
+        if (story != null)
+        {
+            story.BeginStory();
+        }
     }
 
     private void RefreshMovementState(bool force)
@@ -305,6 +328,7 @@ public class StartScreenLocomotionGate : MonoBehaviour
         if (!canMove)
         {
             verticalVelocity = 0f;
+            turnReady = true;
         }
 
         if (firstPersonLocomotor != null)
