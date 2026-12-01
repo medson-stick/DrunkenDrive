@@ -669,7 +669,7 @@ public class DrivingController : MonoBehaviour
         crashed = true;
         forwardSpeed = 0f;
         StopManualSteering();
-        BeerDrunkEffect.Instance.DisableBlur();
+        BeerDrunkEffect.Instance.DisableIntoxication();
         GameAudio.PlayCrash();
         GameAudio.StopCarAudio();
 

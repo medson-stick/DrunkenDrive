@@ -49,6 +49,7 @@ public class BeerDrunkEffect : MonoBehaviour
     private int bottleCount;
     private float intensity;
     private float targetIntensity;
+    private bool intoxicationDisabled;
     private OVRCameraRig cameraRig;
     private Transform centerEye;
     private Volume volume;
@@ -87,6 +88,21 @@ public class BeerDrunkEffect : MonoBehaviour
         }
     }
 
+    public void DisableIntoxication()
+    {
+        intoxicationDisabled = true;
+        bottleCount = 0;
+        DrunkProgress.SetBottles(0);
+        BottleCountChanged?.Invoke(bottleCount);
+
+        intensity = 0f;
+        targetIntensity = 0f;
+
+        DisableBlur();
+        ApplyVolume();
+        GameAudio.SetIntoxicationMuffle(clearAudioCutoff, 1f);
+    }
+
     private void Awake()
     {
         if (instance != null && instance != this)
@@ -117,7 +133,9 @@ public class BeerDrunkEffect : MonoBehaviour
             AcquireCamera();
         }
 
-        targetIntensity = Mathf.Clamp01(bottleCount / (float)MaxBottles);
+        targetIntensity = intoxicationDisabled
+            ? 0f
+            : Mathf.Clamp01(bottleCount / (float)MaxBottles);
         intensity = Mathf.MoveTowards(intensity, targetIntensity, intensityChangeSpeed * Time.deltaTime);
 
         ApplyVolume();
