@@ -1882,7 +1882,7 @@ MonoBehaviour:
   _monoscopic: 0
   _sharpenType: 0
   _disableRecording: 0
-  _enableDynamicResolution: 0
+  _enableDynamicResolution: 1
   minDynamicResolutionScale: 1
   maxDynamicResolutionScale: 1
   quest2MinDynamicResolutionScale: 0.7
@@ -8573,12 +8573,12 @@ PrefabInstance:
     m_TransformParent: {fileID: 0}
     m_Modifications:
     - target: {fileID: 100004, guid: f0e1d2c3b4a5968778695a4b3c2d1e0f, type: 3}
-      propertyPath: initialDelay
-      value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 100004, guid: f0e1d2c3b4a5968778695a4b3c2d1e0f, type: 3}
       propertyPath: autoStart
       value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 100004, guid: f0e1d2c3b4a5968778695a4b3c2d1e0f, type: 3}
+      propertyPath: initialDelay
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 100004, guid: f0e1d2c3b4a5968778695a4b3c2d1e0f, type: 3}
       propertyPath: manageLeaveTriggers
@@ -8586,7 +8586,24 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 300003, guid: f0e1d2c3b4a5968778695a4b3c2d1e0f, type: 3}
       propertyPath: m_text
-      value: "I heard you made it! I'm out getting stuff, but I'll be back soon! Go ahead and grab some drinks and have fun! See you soon!"
+      value: I heard you made it! I'm out getting stuff, but I'll be back soon! Go
+        ahead and grab some drinks and have fun! See you soon!
+      objectReference: {fileID: 0}
+    - target: {fileID: 300003, guid: f0e1d2c3b4a5968778695a4b3c2d1e0f, type: 3}
+      propertyPath: m_fontAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: b6dbf461e14316e4ba97811b18799a81, type: 2}
+    - target: {fileID: 300003, guid: f0e1d2c3b4a5968778695a4b3c2d1e0f, type: 3}
+      propertyPath: m_textAlignment
+      value: 65535
+      objectReference: {fileID: 0}
+    - target: {fileID: 300003, guid: f0e1d2c3b4a5968778695a4b3c2d1e0f, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: -4957390341352594631, guid: b6dbf461e14316e4ba97811b18799a81, type: 2}
+    - target: {fileID: 300003, guid: f0e1d2c3b4a5968778695a4b3c2d1e0f, type: 3}
+      propertyPath: m_hasFontAssetChanged
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -8606,11 +8623,11 @@ PrefabInstance:
       value: Last Call Phone Story
       objectReference: {fileID: 0}
     - target: {fileID: 100004, guid: f0e1d2c3b4a5968778695a4b3c2d1e0f, type: 3}
-      propertyPath: initialDelay
+      propertyPath: autoStart
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 100004, guid: f0e1d2c3b4a5968778695a4b3c2d1e0f, type: 3}
-      propertyPath: autoStart
+      propertyPath: initialDelay
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 100004, guid: f0e1d2c3b4a5968778695a4b3c2d1e0f, type: 3}
@@ -8619,7 +8636,23 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 300003, guid: f0e1d2c3b4a5968778695a4b3c2d1e0f, type: 3}
       propertyPath: m_text
-      value: "hey you don't look too good. You should head home."
+      value: hey you don't look too good. You should head home.
+      objectReference: {fileID: 0}
+    - target: {fileID: 300003, guid: f0e1d2c3b4a5968778695a4b3c2d1e0f, type: 3}
+      propertyPath: m_fontAsset
+      value: 
+      objectReference: {fileID: 11400000, guid: b6dbf461e14316e4ba97811b18799a81, type: 2}
+    - target: {fileID: 300003, guid: f0e1d2c3b4a5968778695a4b3c2d1e0f, type: 3}
+      propertyPath: m_textAlignment
+      value: 65535
+      objectReference: {fileID: 0}
+    - target: {fileID: 300003, guid: f0e1d2c3b4a5968778695a4b3c2d1e0f, type: 3}
+      propertyPath: m_sharedMaterial
+      value: 
+      objectReference: {fileID: -4957390341352594631, guid: b6dbf461e14316e4ba97811b18799a81, type: 2}
+    - target: {fileID: 300003, guid: f0e1d2c3b4a5968778695a4b3c2d1e0f, type: 3}
+      propertyPath: m_hasFontAssetChanged
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
